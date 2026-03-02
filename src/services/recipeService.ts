@@ -26,6 +26,7 @@ export interface Recipe {
   ingredients: string[];
   steps: string[];
   nutrition: Nutrition;
+  imageUrl: string;
 }
 
 export interface GenerateRecipeResponse {
@@ -94,5 +95,14 @@ export async function generateRecipe(
     }
 
     throw new Error(error?.message ?? "An unexpected error occurred.");
+  }
+}
+
+export async function getRecipe() {
+  try {
+    const recipes = await api.get("/recipe/getRecipes");
+    return recipes.data;
+  } catch (error) {
+    return error;
   }
 }

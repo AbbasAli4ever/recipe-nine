@@ -1,0 +1,157 @@
+import RecipeCard from "@/src/components/recipe/RecipeCard";
+import { getRecipe } from "@/src/services/recipeService";
+import { Ionicons } from "@expo/vector-icons";
+import { useEffect, useState } from "react";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+
+export default function RecipeScreen() {
+  const [recipes, setRecipes] = useState([]);
+  const [activeTab, setActiveTab] = useState<"All Recipes" | "Favorites">(
+    "All Recipes",
+  );
+  const [searchQuery, setSearchQuery] = useState("");
+  const [savedTitles, setSavedTitles] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    async function getRecipes() {
+      const recipes = await getRecipe();
+      setRecipes(recipes.data);
+    }
+    getRecipes();
+  }, []);
+
+  const filteredRecipes = recipes.filter((item: any) => {
+    const matchesSearch = item.title
+      ?.toLowerCase()
+      .includes(searchQuery.toLowerCase());
+    const matchesTab =
+      activeTab === "All Recipes" || savedTitles.has(item.title);
+    return matchesSearch && matchesTab;
+  });
+
+  function toggleSave(title: string) {
+    setSavedTitles((prev) => {
+      const next = new Set(prev);
+      if (next.has(title)) {
+        next.delete(title);
+      } else {
+        next.add(title);
+      }
+      return next;
+    });
+  }
+  return (
+    <View className="flex-1 p-3 bg-[#F5F4F5] gap-4 pt-14">
+      <View className="flex flex-row items-center justify-between">
+        <View className="flex-col">
+          <Text className="text-2xl font-medium font-inter leading-9">
+            My Recipes
+          </Text>
+          <Text className="text-black text-sm font-normal font-inter w-[150px] leading-4">
+            Let&apos;s cook something amazing today
+          </Text>
+        </View>
+        <View>
+          <Pressable className="bg-[#009F0B] p-[14px] rounded-lg">
+            <Text className="text-white text-base font-medium font-inter leading-4">
+              {" "}
+              + Create New
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+      <View className="flex-row justify-between items-center">
+        <View className="w-[85%]">
+          <View className="flex-row items-center h-10 bg-white rounded-xl px-3">
+            <Ionicons name="search" size={18} color="#737373" />
+            <TextInput
+              className="ml-2 flex-1 text-sm text-neutral-800"
+              placeholder="What are you craving?"
+              placeholderTextColor="#A3A3A3"
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              returnKeyType="search"
+            />
+            {searchQuery.length > 0 && (
+              <Pressable onPress={() => setSearchQuery("")}>
+                <Ionicons name="close-circle" size={16} color="#A3A3A3" />
+              </Pressable>
+            )}
+          </View>
+        </View>
+        <View className="bg-white/50 rounded-lg p-2">
+          <Ionicons name="filter" size={18} color="#737373" />
+        </View>
+      </View>
+
+      {/* ── All Recipes / Favorites tabs ─────────────────────────────────── */}
+      <View
+        style={{
+          flexDirection: "row",
+          backgroundColor: "#EBEBEB",
+          borderRadius: 30,
+          padding: 4,
+        }}
+      >
+        {(["All Recipes", "Favorites"] as const).map((tab) => {
+          const active = activeTab === tab;
+          return (
+            <Pressable
+              key={tab}
+              onPress={() => setActiveTab(tab)}
+              style={{
+                flex: 1,
+                paddingVertical: 10,
+                borderRadius: 30,
+                alignItems: "center",
+                backgroundColor: active ? "#fff" : "transparent",
+                shadowColor: "#000",
+                shadowOffset: { width: 0, height: 1 },
+                shadowOpacity: active ? 0.08 : 0,
+                shadowRadius: 4,
+                elevation: active ? 2 : 0,
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 14,
+                  fontWeight: active ? "600" : "400",
+                  color: active ? "#1A1A1A" : "#8A8A8A",
+                  fontFamily: "Inter",
+                }}
+              >
+                {tab}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <ScrollView showsVerticalScrollIndicator={false} className="gap-4">
+        {filteredRecipes.length > 0 ? (
+          filteredRecipes.map((item: any, index: number) => (
+            <View key={index} className="mb-4">
+              <RecipeCard
+                title={item.title}
+                imageUrl={item.imageUrl}
+                cookingTime={item.cookingTime}
+                calories={item.nutrition?.calories}
+                servings={item.persons}
+                cuisine={item.cuisine ?? item.cuisineType}
+                skillLevel={item.skillLevel ?? item.skillLvl}
+                saved={savedTitles.has(item.title)}
+                onPress={() => {
+                  /* navigate */
+                }}
+                onSavePress={() => toggleSave(item.title)}
+              />
+            </View>
+          ))
+        ) : (
+          <Text className="text-center text-neutral-400 mt-10">
+            {searchQuery ? "No recipes match your search" : "No recipes yet"}
+          </Text>
+        )}
+      </ScrollView>
+    </View>
+  );
+}

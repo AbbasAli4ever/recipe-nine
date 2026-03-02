@@ -10,7 +10,7 @@ export default function TabLayout() {
 
   useEffect(() => {
     init();
-  }, []);
+  }, [init]);
 
   useEffect(() => {
     if (!loading) {
@@ -18,7 +18,7 @@ export default function TabLayout() {
         router.replace("/(auth)/login");
       }
     }
-  }, [user, loading]);
+  }, [user, loading, router]);
 
   if (loading) {
     return (
@@ -59,7 +59,7 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="explore"
+        name="recipe"
         options={{
           title: "Recipes",
           tabBarIcon: ({ color, size }) => (
