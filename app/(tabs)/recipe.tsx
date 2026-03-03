@@ -1,43 +1,48 @@
 import RecipeCard from "@/src/components/recipe/RecipeCard";
-import { getRecipe } from "@/src/services/recipeService";
+import { ScalePressable } from "@/src/components/ScalePressable";
+import {
+  favoriteRecipe,
+  getRecipe,
+  unfavoriteRecipe,
+} from "@/src/services/recipeService";
+import { useRecipeStore } from "@/src/store/useRecipeStore";
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
 export default function RecipeScreen() {
-  const [recipes, setRecipes] = useState([]);
   const [activeTab, setActiveTab] = useState<"All Recipes" | "Favorites">(
     "All Recipes",
   );
   const [searchQuery, setSearchQuery] = useState("");
-  const [savedTitles, setSavedTitles] = useState<Set<string>>(new Set());
+  const [recipes, setRecipes] = useState<any[]>([]);
+  const { openGenerateModal } = useRecipeStore();
+
+  async function fetchRecipes() {
+    const res = await getRecipe();
+    console.log("API response sample:", JSON.stringify(res.data?.[0], null, 2));
+    setRecipes(res.data);
+  }
+
   useEffect(() => {
-    async function getRecipes() {
-      const recipes = await getRecipe();
-      setRecipes(recipes.data);
-    }
-    getRecipes();
+    fetchRecipes();
   }, []);
 
   const filteredRecipes = recipes.filter((item: any) => {
     const matchesSearch = item.title
       ?.toLowerCase()
       .includes(searchQuery.toLowerCase());
-    const matchesTab =
-      activeTab === "All Recipes" || savedTitles.has(item.title);
+    const matchesTab = activeTab === "All Recipes" || item.favorite;
     return matchesSearch && matchesTab;
   });
 
-  function toggleSave(title: string) {
-    setSavedTitles((prev) => {
-      const next = new Set(prev);
-      if (next.has(title)) {
-        next.delete(title);
-      } else {
-        next.add(title);
-      }
-      return next;
-    });
+  async function togglefavorite(id: string, isFavorite: boolean) {
+    if (isFavorite) {
+      await unfavoriteRecipe(id);
+    } else {
+      await favoriteRecipe(id);
+    }
+    await fetchRecipes();
   }
   return (
     <View className="flex-1 p-3 bg-[#F5F4F5] gap-4 pt-14">
@@ -51,12 +56,15 @@ export default function RecipeScreen() {
           </Text>
         </View>
         <View>
-          <Pressable className="bg-[#009F0B] p-[14px] rounded-lg">
+          <ScalePressable
+            onPress={openGenerateModal}
+            className="bg-[#009F0B] p-[14px] rounded-lg"
+          >
             <Text className="text-white text-base font-medium font-inter leading-4">
               {" "}
               + Create New
             </Text>
-          </Pressable>
+          </ScalePressable>
         </View>
       </View>
       <View className="flex-row justify-between items-center">
@@ -72,9 +80,9 @@ export default function RecipeScreen() {
               returnKeyType="search"
             />
             {searchQuery.length > 0 && (
-              <Pressable onPress={() => setSearchQuery("")}>
+              <ScalePressable onPress={() => setSearchQuery("")}>
                 <Ionicons name="close-circle" size={16} color="#A3A3A3" />
-              </Pressable>
+              </ScalePressable>
             )}
           </View>
         </View>
@@ -138,11 +146,11 @@ export default function RecipeScreen() {
                 servings={item.persons}
                 cuisine={item.cuisine ?? item.cuisineType}
                 skillLevel={item.skillLevel ?? item.skillLvl}
-                saved={savedTitles.has(item.title)}
+                saved={item.favorite ?? false}
                 onPress={() => {
                   /* navigate */
                 }}
-                onSavePress={() => toggleSave(item.title)}
+                onSavePress={() => togglefavorite(item.id, item.favorite)}
               />
             </View>
           ))

@@ -106,3 +106,21 @@ export async function getRecipe() {
     return error;
   }
 }
+
+export async function favoriteRecipe(recipeId: string) {
+  try {
+    const favRecipe = await api.post("/recipe/favRecipe", { recipeId });
+    return favRecipe;
+  } catch (error) {
+    return error;
+  }
+}
+
+export async function unfavoriteRecipe(recipeId: string) {
+  try {
+    const res = await api.delete("/recipe/unfavRecipe", { data: { recipeId } });
+    return res;
+  } catch (error) {
+    return error;
+  }
+}

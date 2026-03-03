@@ -556,7 +556,7 @@ export default function RecipeDetailScreen() {
             top: 0,
             left: 0,
             right: 0,
-            height: insets.top + 70,
+            height: insets.top + 100,
             backgroundColor: "rgba(0,0,0,0.15)",
           }}
         />
@@ -614,331 +614,332 @@ export default function RecipeDetailScreen() {
           marginTop: -CARD_OVERLAP,
         }}
       >
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 100 }}
-        >
-          <View style={{ paddingHorizontal: 20, paddingTop: 20 }}>
-            {/* Title */}
+        {/* ── Fixed header: title, tags, stats, tab switcher ─────────────── */}
+        <View style={{ paddingHorizontal: 20, paddingTop: 12 }}>
+          {/* Title */}
+          <Text
+            style={{
+              fontSize: 24,
+              fontWeight: "700",
+              color: "#1A1A1A",
+              marginBottom: 10,
+              fontFamily: "Inter",
+            }}
+          >
+            {recipe.title}
+          </Text>
+
+          {/* Cuisine + skill tags */}
+          <View
+            style={{
+              flexDirection: "row",
+              gap: 8,
+              marginBottom: 14,
+              flexWrap: "wrap",
+            }}
+          >
+            {metadata?.cuisine ? (
+              <View
+                style={{
+                  paddingHorizontal: 12,
+                  paddingVertical: 5,
+                  borderRadius: 20,
+                  backgroundColor: "#F0F0F0",
+                }}
+              >
+                <Text style={{ fontSize: 13, color: "#1A1A1A" }}>
+                  {metadata.cuisine}
+                </Text>
+              </View>
+            ) : null}
+            {metadata?.skillLevel ? (
+              <View
+                style={{
+                  paddingHorizontal: 12,
+                  paddingVertical: 5,
+                  borderRadius: 20,
+                  backgroundColor: "#F0F0F0",
+                }}
+              >
+                <Text style={{ fontSize: 13, color: "#1A1A1A" }}>
+                  {metadata.skillLevel}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+
+          {/* Stats row: time | servings | calories */}
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              marginBottom: 20,
+            }}
+          >
+            <View
+              style={{ flexDirection: "row", alignItems: "center", gap: 5 }}
+            >
+              <Ionicons name="time-outline" size={16} color="#1A1A1A" />
+              <Text style={{ fontSize: 13, color: "#1A1A1A" }}>
+                {recipe.cookingTime}
+              </Text>
+            </View>
+
             <Text
               style={{
-                fontSize: 24,
-                fontWeight: "700",
-                color: "#1A1A1A",
-                marginBottom: 10,
-                fontFamily: "Inter",
+                marginHorizontal: 10,
+                color: "#CCCCCC",
+                fontSize: 18,
+                lineHeight: 20,
               }}
             >
-              {recipe.title}
+              |
             </Text>
 
-            {/* Cuisine + skill tags */}
             <View
-              style={{
-                flexDirection: "row",
-                gap: 8,
-                marginBottom: 14,
-                flexWrap: "wrap",
-              }}
+              style={{ flexDirection: "row", alignItems: "center", gap: 5 }}
             >
-              {metadata?.cuisine ? (
-                <View
-                  style={{
-                    paddingHorizontal: 12,
-                    paddingVertical: 5,
-                    borderRadius: 20,
-                    backgroundColor: "#F0F0F0",
-                  }}
-                >
-                  <Text style={{ fontSize: 13, color: "#1A1A1A" }}>
-                    {metadata.cuisine}
-                  </Text>
-                </View>
-              ) : null}
-              {metadata?.skillLevel ? (
-                <View
-                  style={{
-                    paddingHorizontal: 12,
-                    paddingVertical: 5,
-                    borderRadius: 20,
-                    backgroundColor: "#F0F0F0",
-                  }}
-                >
-                  <Text style={{ fontSize: 13, color: "#1A1A1A" }}>
-                    {metadata.skillLevel}
-                  </Text>
-                </View>
-              ) : null}
+              <Ionicons name="people-outline" size={16} color="#1A1A1A" />
+              <Text style={{ fontSize: 13, color: "#1A1A1A" }}>
+                {metadata?.persons ?? 1}{" "}
+                {(metadata?.persons ?? 1) === 1 ? "serving" : "servings"}
+              </Text>
             </View>
 
-            {/* Stats row: time | servings | calories */}
-            <View
+            <Text
               style={{
-                flexDirection: "row",
-                alignItems: "center",
-                marginBottom: 20,
+                marginHorizontal: 10,
+                color: "#CCCCCC",
+                fontSize: 18,
+                lineHeight: 20,
               }}
             >
-              <View
-                style={{ flexDirection: "row", alignItems: "center", gap: 5 }}
-              >
-                <Ionicons name="time-outline" size={16} color="#1A1A1A" />
-                <Text style={{ fontSize: 13, color: "#1A1A1A" }}>
-                  {recipe.cookingTime}
-                </Text>
-              </View>
+              |
+            </Text>
 
-              <Text
-                style={{
-                  marginHorizontal: 10,
-                  color: "#CCCCCC",
-                  fontSize: 18,
-                  lineHeight: 20,
-                }}
-              >
-                |
+            <View
+              style={{ flexDirection: "row", alignItems: "center", gap: 5 }}
+            >
+              <Ionicons name="flame-outline" size={16} color="#1A1A1A" />
+              <Text style={{ fontSize: 13, color: "#1A1A1A" }}>
+                {recipe.nutrition.calories} cal
               </Text>
-
-              <View
-                style={{ flexDirection: "row", alignItems: "center", gap: 5 }}
-              >
-                <Ionicons name="people-outline" size={16} color="#1A1A1A" />
-                <Text style={{ fontSize: 13, color: "#1A1A1A" }}>
-                  {metadata?.persons ?? 1}{" "}
-                  {(metadata?.persons ?? 1) === 1 ? "serving" : "servings"}
-                </Text>
-              </View>
-
-              <Text
-                style={{
-                  marginHorizontal: 10,
-                  color: "#CCCCCC",
-                  fontSize: 18,
-                  lineHeight: 20,
-                }}
-              >
-                |
-              </Text>
-
-              <View
-                style={{ flexDirection: "row", alignItems: "center", gap: 5 }}
-              >
-                <Ionicons name="flame-outline" size={16} color="#1A1A1A" />
-                <Text style={{ fontSize: 13, color: "#1A1A1A" }}>
-                  {recipe.nutrition.calories} cal
-                </Text>
-              </View>
             </View>
+          </View>
 
-            {/* ── Tab switcher ──────────────────────────────────────────────── */}
-            <View
-              style={{
-                flexDirection: "row",
-                backgroundColor: "#F2F2F2",
-                borderRadius: 14,
-                padding: 4,
-                marginBottom: 24,
-              }}
-            >
-              {TABS.map((tab) => {
-                const active = activeTab === tab;
-                return (
-                  <Pressable
-                    key={tab}
-                    onPress={() => setActiveTab(tab)}
+          {/* ── Tab switcher (fixed) ────────────────────────────────────────── */}
+          <View
+            style={{
+              flexDirection: "row",
+              backgroundColor: "#F2F2F2",
+              borderRadius: 14,
+              padding: 4,
+              marginBottom: 18,
+            }}
+          >
+            {TABS.map((tab) => {
+              const active = activeTab === tab;
+              return (
+                <Pressable
+                  key={tab}
+                  onPress={() => setActiveTab(tab)}
+                  style={{
+                    flex: 1,
+                    paddingVertical: 9,
+                    borderRadius: 11,
+                    alignItems: "center",
+                    backgroundColor: active ? "#fff" : "transparent",
+                    shadowColor: "#000",
+                    shadowOffset: { width: 0, height: 1 },
+                    shadowOpacity: active ? 0.07 : 0,
+                    shadowRadius: 3,
+                    elevation: active ? 2 : 0,
+                  }}
+                >
+                  <Text
                     style={{
-                      flex: 1,
-                      paddingVertical: 9,
-                      borderRadius: 11,
-                      alignItems: "center",
-                      backgroundColor: active ? "#fff" : "transparent",
-                      shadowColor: "#000",
-                      shadowOffset: { width: 0, height: 1 },
-                      shadowOpacity: active ? 0.07 : 0,
-                      shadowRadius: 3,
-                      elevation: active ? 2 : 0,
+                      fontSize: 13,
+                      fontWeight: active ? "600" : "400",
+                      color: active ? "#1A1A1A" : "#8A8A8A",
                     }}
                   >
-                    <Text
-                      style={{
-                        fontSize: 13,
-                        fontWeight: active ? "600" : "400",
-                        color: active ? "#1A1A1A" : "#8A8A8A",
-                      }}
-                    >
-                      {tab}
-                    </Text>
-                  </Pressable>
-                );
-              })}
+                    {tab}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+
+        {/* ── Scrollable tab content only ─────────────────────────────────── */}
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 100 }}
+        >
+          {activeTab === "Ingredients" && (
+            <View>
+              {recipe.ingredients.map((item, idx) => (
+                <View key={idx} style={{ marginBottom: 18 }}>
+                  <Text
+                    style={{
+                      fontSize: 15,
+                      fontWeight: "600",
+                      color: "#1A1A1A",
+                      lineHeight: 21,
+                    }}
+                  >
+                    {toTitleCase(item)}
+                  </Text>
+                </View>
+              ))}
             </View>
+          )}
 
-            {/* ── Ingredients tab ───────────────────────────────────────────── */}
-            {activeTab === "Ingredients" && (
-              <View>
-                {recipe.ingredients.map((item, idx) => (
-                  <View key={idx} style={{ marginBottom: 18 }}>
-                    <Text
-                      style={{
-                        fontSize: 15,
-                        fontWeight: "600",
-                        color: "#1A1A1A",
-                        lineHeight: 21,
-                      }}
-                    >
-                      {toTitleCase(item)}
-                    </Text>
-                  </View>
-                ))}
-              </View>
-            )}
-
-            {/* ── Recipe (steps) tab ────────────────────────────────────────── */}
-            {activeTab === "Recipe" && (
-              <View>
-                {recipe.steps.map((step, idx) => (
-                  <React.Fragment key={idx}>
+          {/* ── Recipe (steps) tab ────────────────────────────────────────── */}
+          {activeTab === "Recipe" && (
+            <View>
+              {recipe.steps.map((step, idx) => (
+                <React.Fragment key={idx}>
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      gap: 14,
+                      paddingVertical: 16,
+                    }}
+                  >
+                    {/* Numbered badge */}
                     <View
                       style={{
-                        flexDirection: "row",
-                        gap: 14,
-                        paddingVertical: 16,
+                        width: 30,
+                        height: 30,
+                        borderRadius: 9,
+                        backgroundColor: "#2D2D2D",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        flexShrink: 0,
+                        marginTop: 1,
                       }}
                     >
-                      {/* Numbered badge */}
-                      <View
-                        style={{
-                          width: 30,
-                          height: 30,
-                          borderRadius: 9,
-                          backgroundColor: "#2D2D2D",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          flexShrink: 0,
-                          marginTop: 1,
-                        }}
-                      >
-                        <Text
-                          style={{
-                            color: "#fff",
-                            fontSize: 13,
-                            fontWeight: "700",
-                          }}
-                        >
-                          {idx + 1}
-                        </Text>
-                      </View>
-
                       <Text
                         style={{
-                          flex: 1,
-                          fontSize: 14,
-                          color: "#1A1A1A",
-                          lineHeight: 22,
+                          color: "#fff",
+                          fontSize: 13,
+                          fontWeight: "700",
                         }}
                       >
-                        {step}
+                        {idx + 1}
                       </Text>
                     </View>
 
-                    {/* Divider between steps */}
-                    {idx < recipe.steps.length - 1 && (
-                      <View
-                        style={{
-                          height: 1,
-                          backgroundColor: "#F0F0F0",
-                        }}
-                      />
-                    )}
-                  </React.Fragment>
-                ))}
-              </View>
-            )}
+                    <Text
+                      style={{
+                        flex: 1,
+                        fontSize: 14,
+                        color: "#1A1A1A",
+                        lineHeight: 22,
+                      }}
+                    >
+                      {step}
+                    </Text>
+                  </View>
 
-            {/* ── Nutrition tab ─────────────────────────────────────────────── */}
-            {activeTab === "Nutrition" && (
-              <View>
-                {/* Big calorie number */}
-                <View style={{ alignItems: "center", marginBottom: 28 }}>
-                  <Text
-                    style={{
-                      fontSize: 64,
-                      fontWeight: "800",
-                      color: "#1A1A1A",
-                      lineHeight: 72,
-                    }}
-                  >
-                    {recipe.nutrition.calories}
-                  </Text>
-                  <Text style={{ fontSize: 14, color: "#8A8A8A" }}>
-                    Calories Per Serving
-                  </Text>
-                </View>
+                  {/* Divider between steps */}
+                  {idx < recipe.steps.length - 1 && (
+                    <View
+                      style={{
+                        height: 1,
+                        backgroundColor: "#F0F0F0",
+                      }}
+                    />
+                  )}
+                </React.Fragment>
+              ))}
+            </View>
+          )}
 
-                {/* Macro bars */}
-                <View style={{ gap: 18 }}>
-                  {macros.map((m) => (
-                    <View key={m.label}>
-                      <View
-                        style={{
-                          flexDirection: "row",
-                          justifyContent: "space-between",
-                          marginBottom: 7,
-                        }}
-                      >
-                        <Text
-                          style={{
-                            fontSize: 14,
-                            fontWeight: "600",
-                            color: "#1A1A1A",
-                          }}
-                        >
-                          {m.label}
-                        </Text>
-                        <Text style={{ fontSize: 14, color: "#1A1A1A" }}>
-                          {m.value}g
-                        </Text>
-                      </View>
-
-                      {/* Track */}
-                      <View
-                        style={{
-                          height: 8,
-                          backgroundColor: "#EBEBEB",
-                          borderRadius: 4,
-                          overflow: "hidden",
-                        }}
-                      >
-                        {/* Fill */}
-                        <View
-                          style={{
-                            width: `${Math.min(
-                              100,
-                              (m.value / maxMacro) * 100,
-                            )}%`,
-                            height: "100%",
-                            backgroundColor: m.color,
-                            borderRadius: 4,
-                          }}
-                        />
-                      </View>
-                    </View>
-                  ))}
-                </View>
-
+          {/* ── Nutrition tab ─────────────────────────────────────────────── */}
+          {activeTab === "Nutrition" && (
+            <View>
+              {/* Big calorie number */}
+              <View style={{ alignItems: "center", marginBottom: 28 }}>
                 <Text
                   style={{
-                    fontSize: 12,
-                    color: "#9E9E9E",
-                    marginTop: 22,
-                    textAlign: "center",
+                    fontSize: 64,
+                    fontWeight: "800",
+                    color: "#1A1A1A",
+                    lineHeight: 72,
                   }}
                 >
-                  Nutritional values are approximate and per serving
+                  {recipe.nutrition.calories}
+                </Text>
+                <Text style={{ fontSize: 14, color: "#8A8A8A" }}>
+                  Calories Per Serving
                 </Text>
               </View>
-            )}
-          </View>
+
+              {/* Macro bars */}
+              <View style={{ gap: 18 }}>
+                {macros.map((m) => (
+                  <View key={m.label}>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        justifyContent: "space-between",
+                        marginBottom: 7,
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 14,
+                          fontWeight: "600",
+                          color: "#1A1A1A",
+                        }}
+                      >
+                        {m.label}
+                      </Text>
+                      <Text style={{ fontSize: 14, color: "#1A1A1A" }}>
+                        {m.value}g
+                      </Text>
+                    </View>
+
+                    {/* Track */}
+                    <View
+                      style={{
+                        height: 8,
+                        backgroundColor: "#EBEBEB",
+                        borderRadius: 4,
+                        overflow: "hidden",
+                      }}
+                    >
+                      {/* Fill */}
+                      <View
+                        style={{
+                          width: `${Math.min(
+                            100,
+                            (m.value / maxMacro) * 100,
+                          )}%`,
+                          height: "100%",
+                          backgroundColor: m.color,
+                          borderRadius: 4,
+                        }}
+                      />
+                    </View>
+                  </View>
+                ))}
+              </View>
+
+              <Text
+                style={{
+                  fontSize: 12,
+                  color: "#9E9E9E",
+                  marginTop: 22,
+                  textAlign: "center",
+                }}
+              >
+                Nutritional values are approximate and per serving
+              </Text>
+            </View>
+          )}
         </ScrollView>
 
         {/* ── Bottom CTA bar ────────────────────────────────────────────────── */}
