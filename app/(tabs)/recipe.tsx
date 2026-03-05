@@ -7,6 +7,7 @@ import {
 } from "@/src/services/recipeService";
 import { useRecipeStore } from "@/src/store/useRecipeStore";
 import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 
@@ -16,7 +17,8 @@ export default function RecipeScreen() {
   );
   const [searchQuery, setSearchQuery] = useState("");
   const [recipes, setRecipes] = useState<any[]>([]);
-  const { openGenerateModal } = useRecipeStore();
+  const { openGenerateModal, setRecipe } = useRecipeStore();
+  const router = useRouter();
 
   async function fetchRecipes() {
     const res = await getRecipe();
@@ -148,7 +150,28 @@ export default function RecipeScreen() {
                 skillLevel={item.skillLevel ?? item.skillLvl}
                 saved={item.favorite ?? false}
                 onPress={() => {
-                  /* navigate */
+                  setRecipe(
+                    {
+                      title: item.title,
+                      cookingTime: item.cookingTime ?? "",
+                      ingredients: item.ingredients ?? [],
+                      steps: item.steps ?? [],
+                      nutrition: item.nutrition ?? {
+                        calories: 0,
+                        protein: 0,
+                        carbs: 0,
+                        fiber: 0,
+                        fats: 0,
+                      },
+                      imageUrl: item.imageUrl ?? "",
+                    },
+                    {
+                      cuisine: item.cuisine ?? item.cuisineType ?? "",
+                      skillLevel: item.skillLevel ?? item.skillLvl ?? "Easy",
+                      persons: item.persons ?? 1,
+                    },
+                  );
+                  router.push("/recipe-detail");
                 }}
                 onSavePress={() => togglefavorite(item.id, item.favorite)}
               />

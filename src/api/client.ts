@@ -1,6 +1,11 @@
 import axios from "axios";
 import Constants from "expo-constants";
-import { getRefreshToken, removeRefreshToken } from "../utils/tokenStorage";
+import {
+  getRefreshToken,
+  removeRefreshToken,
+  saveAccessToken,
+  saveRefreshToken,
+} from "../utils/tokenStorage";
 
 /**
  * Resolve the API base URL dynamically.
@@ -113,6 +118,11 @@ api.interceptors.response.use(
         );
 
         global.accessToken = data.access_token;
+        await saveAccessToken(data.access_token);
+
+        if (data.refresh_token) {
+          await saveRefreshToken(data.refresh_token);
+        }
 
         originalRequest.headers.Authorization = `Bearer ${data.access_token}`;
         return api(originalRequest);

@@ -1,3 +1,4 @@
+import { AddMealModal } from "@/src/components/planner/AddMealModal";
 import { useRecipeStore } from "@/src/store/useRecipeStore";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
@@ -510,6 +511,7 @@ export default function RecipeDetailScreen() {
   const [activeTab, setActiveTab] = useState<Tab>("Ingredients");
   const [saved, setSaved] = useState(false);
   const [cookingMode, setCookingMode] = useState(false);
+  const [mealPlanModalOpen, setMealPlanModalOpen] = useState(false);
 
   if (!recipe) {
     router.back();
@@ -961,6 +963,7 @@ export default function RecipeDetailScreen() {
         >
           {/* Add to Meal Plan — always visible */}
           <Pressable
+            onPress={() => setMealPlanModalOpen(true)}
             style={{
               flex: 1,
               borderWidth: 1.5,
@@ -1013,6 +1016,13 @@ export default function RecipeDetailScreen() {
           onClose={() => setCookingMode(false)}
         />
       </Modal>
+
+      {/* ── Add to Meal Plan Modal ─────────────────────────────────────────── */}
+      <AddMealModal
+        fixedRecipe={{ id: "", title: recipe.title }}
+        visible={mealPlanModalOpen}
+        onClose={() => setMealPlanModalOpen(false)}
+      />
     </View>
   );
 }

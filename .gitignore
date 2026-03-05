@@ -68,3 +68,6 @@ logs/
 coverage/
 
 app-example
+
+# Markdown files
+*.md
