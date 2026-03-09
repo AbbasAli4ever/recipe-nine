@@ -1,9 +1,12 @@
 import "../global.css";
 
+import LoadingScreen from "@/src/components/LoadingScreen";
 import { useAuthStore } from "@/src/store/useAuthStore";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+
+const SPLASH_MIN_DURATION = 3000; // ms
 
 export const unstable_settings = {
   anchor: "(tabs)",
@@ -13,26 +16,51 @@ export default function RootLayout() {
   const { user, loading, init } = useAuthStore();
   const router = useRouter();
   const segments = useSegments();
+  const [splashDone, setSplashDone] = useState(false);
+  const timerDone = useRef(false);
+  const authDone = useRef(false);
 
   useEffect(() => {
     init();
+    const timer = setTimeout(() => {
+      timerDone.current = true;
+      if (authDone.current) setSplashDone(true);
+    }, SPLASH_MIN_DURATION);
+    return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {
-    if (loading) return;
+    if (!loading) {
+      authDone.current = true;
+      if (timerDone.current) setSplashDone(true);
+    }
+  }, [loading]);
+
+  useEffect(() => {
+    if (!splashDone) return;
     const inAuthGroup = segments[0] === "(auth)";
     if (!user && !inAuthGroup) {
       router.replace("/(auth)/login");
     } else if (user && inAuthGroup) {
       router.replace("/(tabs)");
     }
-  }, [user, loading, segments]);
+  }, [user, splashDone, segments]);
+
+  if (!splashDone) {
+    return (
+      <>
+        <LoadingScreen />
+        <StatusBar style="dark" />
+      </>
+    );
+  }
 
   return (
     <>
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+        <Stack.Screen name="cook-mode" options={{ headerShown: false }} />
         <Stack.Screen
           name="modal"
           options={{ presentation: "modal", title: "Modal" }}

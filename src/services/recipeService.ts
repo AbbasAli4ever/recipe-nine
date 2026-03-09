@@ -21,6 +21,7 @@ export interface Nutrition {
 }
 
 export interface Recipe {
+  id?: number;
   title: string;
   cookingTime: string;
   ingredients: string[];

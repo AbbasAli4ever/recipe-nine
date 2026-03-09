@@ -2,7 +2,13 @@ import { AddMealModal } from "@/src/components/planner/AddMealModal";
 import { MealType, useMealPlannerStore } from "@/src/store/useMealPlannerStore";
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useMemo } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
 
 const MEAL_TYPES: MealType[] = ["Breakfast", "Lunch", "Dinner", "Snack"];
 
@@ -45,16 +51,17 @@ export default function PlannerScreen() {
   const {
     weekStart,
     meals,
+    loading,
     goToPreviousWeek,
     goToNextWeek,
     openAddModal,
     removeMeal,
-    hydrate,
+    fetchWeekMeals,
   } = useMealPlannerStore();
 
   useEffect(() => {
-    hydrate();
-  }, [hydrate]);
+    fetchWeekMeals();
+  }, [fetchWeekMeals]);
 
   const todayStr = getTodayStr();
 
@@ -136,113 +143,122 @@ export default function PlannerScreen() {
       </View>
 
       {/* ── Day Cards ─────────────────────────────────────────────────── */}
-      <ScrollView
-        className="flex-1 px-4 pt-3"
-        contentContainerStyle={{ paddingBottom: 30 }}
-        showsVerticalScrollIndicator={false}
-      >
-        {weekDays.map((day) => {
-          const isToday = day.date === todayStr;
+      {loading ? (
+        <View className="flex-1 items-center justify-center py-20">
+          <ActivityIndicator size="large" color="#009F0B" />
+        </View>
+      ) : (
+        <ScrollView
+          className="flex-1 px-4 pt-3"
+          contentContainerStyle={{ paddingBottom: 30 }}
+          showsVerticalScrollIndicator={false}
+        >
+          {weekDays.map((day) => {
+            const isToday = day.date === todayStr;
 
-          return (
-            <View
-              key={day.date}
-              className="bg-white rounded-2xl mb-3 p-5"
-              style={{
-                shadowColor: "#000",
-                shadowOffset: { width: 0, height: 1 },
-                shadowOpacity: 0.05,
-                shadowRadius: 4,
-                elevation: 2,
-              }}
-            >
-              {/* Day header */}
-              <View className="flex-row items-center justify-between mb-3">
-                <View>
-                  <Text className="text-lg font-bold text-neutral-900">
-                    {day.dayName}
-                  </Text>
-                  <Text className="text-sm text-neutral-400">
-                    {day.shortDate}
-                  </Text>
-                </View>
-                {isToday && (
-                  <View
-                    className="px-3 py-1 rounded-full"
-                    style={{ backgroundColor: "#009F0B" }}
-                  >
-                    <Text className="text-white text-xs font-semibold">
-                      Today
+            return (
+              <View
+                key={day.date}
+                className="bg-white rounded-2xl mb-3 p-5"
+                style={{
+                  shadowColor: "#000",
+                  shadowOffset: { width: 0, height: 1 },
+                  shadowOpacity: 0.05,
+                  shadowRadius: 4,
+                  elevation: 2,
+                }}
+              >
+                {/* Day header */}
+                <View className="flex-row items-center justify-between mb-3">
+                  <View>
+                    <Text className="text-lg font-bold text-neutral-900">
+                      {day.dayName}
+                    </Text>
+                    <Text className="text-sm text-neutral-400">
+                      {day.shortDate}
                     </Text>
                   </View>
-                )}
-              </View>
+                  {isToday && (
+                    <View
+                      className="px-3 py-1 rounded-full"
+                      style={{ backgroundColor: "#009F0B" }}
+                    >
+                      <Text className="text-white text-xs font-semibold">
+                        Today
+                      </Text>
+                    </View>
+                  )}
+                </View>
 
-              {/* Meal categories */}
-              {MEAL_TYPES.map((mealType) => {
-                const key = `${day.date}_${mealType}`;
-                const dayMeals = mealIndex[key] || [];
+                {/* Meal categories */}
+                {MEAL_TYPES.map((mealType) => {
+                  const key = `${day.date}_${mealType}`;
+                  const dayMeals = mealIndex[key] || [];
 
-                return (
-                  <View key={mealType} className="mb-3">
-                    {/* Category label with left border */}
-                    <View className="flex-row items-center">
+                  return (
+                    <View key={mealType} className="mb-3 flex-row">
+                      {/* Full-height vertical bar */}
                       <View
                         style={{
                           width: 3,
-                          height: 18,
                           backgroundColor: "#BDBDBD",
                           borderRadius: 2,
                           marginRight: 8,
+                          alignSelf: "stretch",
                         }}
                       />
-                      <Text className="text-sm font-semibold text-neutral-600">
-                        {mealType}
-                      </Text>
-                    </View>
 
-                    {/* Planned meals */}
-                    {dayMeals.map((meal) => (
-                      <View
-                        key={meal.id}
-                        className="flex-row items-center justify-between bg-gray-50 rounded-xl px-4 py-3 mt-2 ml-3"
-                      >
-                        <Text
-                          className="text-sm font-medium text-neutral-800 flex-1 mr-2"
-                          numberOfLines={1}
-                        >
-                          {meal.recipeTitle}
+                      {/* Content column */}
+                      <View className="flex-1">
+                        {/* Category label */}
+                        <Text className="text-sm font-semibold text-neutral-600">
+                          {mealType}
                         </Text>
+
+                        {/* Planned meals */}
+                        {dayMeals.map((meal) => (
+                          <View
+                            key={meal.id}
+                            className="flex-row items-center justify-between bg-gray-50 rounded-xl px-4 py-3 mt-2"
+                          >
+                            <Text
+                              className="text-sm font-medium text-neutral-800 flex-1 mr-2"
+                              numberOfLines={1}
+                            >
+                              {meal.recipeTitle}
+                            </Text>
+                            <Pressable
+                              onPress={() => removeMeal(meal.id)}
+                              hitSlop={8}
+                            >
+                              <Ionicons
+                                name="trash-outline"
+                                size={20}
+                                color="#EF4444"
+                              />
+                            </Pressable>
+                          </View>
+                        ))}
+
+                        {/* Add meal button */}
                         <Pressable
-                          onPress={() => removeMeal(meal.id)}
-                          hitSlop={8}
+                          className="flex-row items-center mt-2"
+                          onPress={() => openAddModal(day.date, mealType)}
                         >
-                          <Ionicons
-                            name="trash-outline"
-                            size={20}
-                            color="#EF4444"
-                          />
+                          <Ionicons name="add" size={18} color="#BDBDBD" />
+                          <Text className="text-sm text-neutral-400 ml-1">
+                            Add meal
+                          </Text>
                         </Pressable>
                       </View>
-                    ))}
-
-                    {/* Add meal button */}
-                    <Pressable
-                      className="flex-row items-center mt-2 ml-3"
-                      onPress={() => openAddModal(day.date, mealType)}
-                    >
-                      <Ionicons name="add" size={18} color="#BDBDBD" />
-                      <Text className="text-sm text-neutral-400 ml-1">
-                        Add meal
-                      </Text>
-                    </Pressable>
-                  </View>
-                );
-              })}
-            </View>
-          );
-        })}
-      </ScrollView>
+                    </View>
+                  );
+                })}
+              </View>
+            );
+          })}
+        </ScrollView>
+      )}
 
       {/* ── Add Meal Modal ────────────────────────────────────────────── */}
       <AddMealModal />

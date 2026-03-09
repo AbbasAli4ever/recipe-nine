@@ -1,5 +1,4 @@
 import axios from "axios";
-import Constants from "expo-constants";
 import {
   getRefreshToken,
   removeRefreshToken,
@@ -18,39 +17,7 @@ import {
  *   from process.env.EXPO_PUBLIC_API_URL.
  */
 function getBaseUrl(): string {
-  // 1. Allow explicit override via EXPO_PUBLIC_API_URL (app.json extra or env)
-  const explicit =
-    process.env.EXPO_PUBLIC_API_URL ||
-    Constants.expoConfig?.extra?.EXPO_PUBLIC_API_URL;
-  if (explicit) return explicit;
-
-  // 2. Try debuggerHost from the manifest (older/newer SDKs expose it)
-  // debuggerHost looks like "192.168.1.5:8081" in many setups
-  // Use it when available because it's more reliable on physical devices.
-  // @ts-ignore
-  const debuggerHost =
-    (Constants.manifest && (Constants.manifest as any).debuggerHost) ||
-    (Constants.manifest2 && (Constants.manifest2 as any).debuggerHost);
-  if (debuggerHost) {
-    const host = String(debuggerHost).split(":")[0];
-    const url = `http://${host}:3000`;
-    console.warn("Resolved API base URL (from debuggerHost):", url);
-    return url;
-  }
-
-  // 3. Fall back to expoConfig.hostUri when present
-  const hostUri = Constants.expoConfig?.hostUri;
-  if (hostUri) {
-    const host = String(hostUri).split(":")[0];
-    const url = `http://${host}:3000`;
-    console.warn("Resolved API base URL (from hostUri):", url);
-    return url;
-  }
-
-  // 4. Final fallback: localhost (works on simulators and web)
-  const fallback = "http://localhost:3000";
-  console.warn("Resolved API base URL (fallback):", fallback);
-  return fallback;
+  return "https://recipe.swiftnine.com";
 }
 
 const BASE_URL = getBaseUrl();

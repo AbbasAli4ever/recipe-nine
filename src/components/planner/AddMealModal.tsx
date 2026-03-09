@@ -110,10 +110,12 @@ export function AddMealModal({
 
   const effectiveDate = fixedRecipe ? selectedDate : modalDate;
 
-  const handleAddToPlan = () => {
+  const handleAddToPlan = async () => {
     if (!selectedRecipe) return;
-    addMeal({
-      recipeId: selectedRecipe._id || selectedRecipe.id || "",
+    const recipeId = String(selectedRecipe._id || selectedRecipe.id || "");
+    if (!recipeId) return;
+    await addMeal({
+      recipeId,
       recipeTitle: selectedRecipe.title,
       mealType: selectedMealType,
       date: effectiveDate,

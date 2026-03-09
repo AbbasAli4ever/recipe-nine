@@ -129,12 +129,18 @@ export function GenerateRecipeModal() {
                 </Text>
 
                 {/* Cuisine Preference */}
-                <View className="mb-5 z-50">
+                <View
+                  className="mb-5"
+                  style={{ zIndex: showCuisineDropdown ? 100 : 10 }}
+                >
                   <Text className="text-[14px] font-semibold font-inter text-[#1A1A1A] mb-2">
                     Cuisine Preference
                   </Text>
                   <ScalePressable
-                    onPress={() => setShowCuisineDropdown(!showCuisineDropdown)}
+                    onPress={() => {
+                      setShowCuisineDropdown(!showCuisineDropdown);
+                      setShowSkillDropdown(false);
+                    }}
                     className="bg-[#F5F5F5] h-[50px] px-4 rounded-lg flex-row items-center justify-between"
                   >
                     <Text
@@ -151,7 +157,10 @@ export function GenerateRecipeModal() {
                     />
                   </ScalePressable>
                   {showCuisineDropdown ? (
-                    <View className="absolute top-[72px] left-0 right-0 bg-white border border-gray-200 rounded-lg max-h-[180px] overflow-hidden z-50 shadow-lg">
+                    <View
+                      className="absolute left-0 right-0 bg-white border border-gray-200 rounded-lg max-h-[180px] overflow-hidden shadow-lg"
+                      style={{ top: 72, zIndex: 100, elevation: 10 }}
+                    >
                       <GHFlatList
                         data={CUISINES}
                         keyExtractor={(item) => item}
@@ -178,7 +187,11 @@ export function GenerateRecipeModal() {
                 </View>
 
                 {/* Dish Name */}
-                <View className="mb-5">
+                <View
+                  className="mb-5"
+                  pointerEvents={showCuisineDropdown ? "none" : "auto"}
+                  style={{ zIndex: 1 }}
+                >
                   <Text className="text-[14px] font-semibold font-inter text-[#1A1A1A] mb-2">
                     Dish Name
                   </Text>
@@ -192,7 +205,11 @@ export function GenerateRecipeModal() {
                 </View>
 
                 {/* How many people */}
-                <View className="mb-6">
+                <View
+                  className="mb-6"
+                  pointerEvents={showCuisineDropdown ? "none" : "auto"}
+                  style={{ zIndex: 1 }}
+                >
                   <Text className="text-[14px] font-semibold font-inter text-[#1A1A1A] mb-2">
                     How many people?
                   </Text>
@@ -207,7 +224,11 @@ export function GenerateRecipeModal() {
                 {/* Continue */}
                 <ScalePressable
                   onPress={() => setModalStep(2)}
+                  disabled={!selectedCuisine || !dishName.trim()}
                   className="bg-[#009F0B] items-center py-4 rounded-xl flex-row justify-center gap-2"
+                  style={{
+                    opacity: !selectedCuisine || !dishName.trim() ? 0.4 : 1,
+                  }}
                 >
                   <Text className="text-white font-semibold font-inter text-[16px]">
                     Continue
@@ -222,7 +243,10 @@ export function GenerateRecipeModal() {
                 </Text>
 
                 {/* Skill Level */}
-                <View className="mb-5 z-50">
+                <View
+                  className="mb-5"
+                  style={{ zIndex: showSkillDropdown ? 100 : 10 }}
+                >
                   <Text className="text-[14px] font-semibold font-inter text-[#1A1A1A] mb-2">
                     Skill Level
                   </Text>
@@ -244,7 +268,10 @@ export function GenerateRecipeModal() {
                     />
                   </ScalePressable>
                   {showSkillDropdown ? (
-                    <View className="absolute top-[72px] left-0 right-0 bg-white border border-gray-200 rounded-lg overflow-hidden z-50 shadow-lg">
+                    <View
+                      className="absolute left-0 right-0 bg-white border border-gray-200 rounded-lg overflow-hidden shadow-lg"
+                      style={{ top: 72, zIndex: 100, elevation: 10 }}
+                    >
                       <GHFlatList
                         data={SKILL_LEVELS}
                         keyExtractor={(item) => item}
@@ -271,7 +298,11 @@ export function GenerateRecipeModal() {
                 </View>
 
                 {/* Dietary Restrictions */}
-                <View className="mb-6">
+                <View
+                  className="mb-6"
+                  pointerEvents={showSkillDropdown ? "none" : "auto"}
+                  style={{ zIndex: 1 }}
+                >
                   <Text className="text-[14px] font-semibold font-inter text-[#1A1A1A] mb-2">
                     Dietary Restrictions{" "}
                     <Text className="text-[#9E9E9E] font-normal">

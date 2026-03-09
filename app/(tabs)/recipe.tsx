@@ -7,6 +7,7 @@ import {
 } from "@/src/services/recipeService";
 import { useRecipeStore } from "@/src/store/useRecipeStore";
 import { Ionicons } from "@expo/vector-icons";
+import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
@@ -47,7 +48,7 @@ export default function RecipeScreen() {
     await fetchRecipes();
   }
   return (
-    <View className="flex-1 p-3 bg-[#F5F4F5] gap-4 pt-14">
+    <View className="flex-1 p-3 bg-[#F5F4F5] gap-4 pt-14 px-5">
       <View className="flex flex-row items-center justify-between">
         <View className="flex-col">
           <Text className="text-2xl font-medium font-inter leading-9">
@@ -152,6 +153,7 @@ export default function RecipeScreen() {
                 onPress={() => {
                   setRecipe(
                     {
+                      id: item.id,
                       title: item.title,
                       cookingTime: item.cookingTime ?? "",
                       ingredients: item.ingredients ?? [],
@@ -178,9 +180,13 @@ export default function RecipeScreen() {
             </View>
           ))
         ) : (
-          <Text className="text-center text-neutral-400 mt-10">
-            {searchQuery ? "No recipes match your search" : "No recipes yet"}
-          </Text>
+          <View className="flex-1 items-center justify-center mt-10">
+            <Image
+              source={require("../../assets/images/emptyList.svg")}
+              style={{ width: 345, height: 284 }}
+              contentFit="contain"
+            />
+          </View>
         )}
       </ScrollView>
     </View>

@@ -1019,7 +1019,7 @@ export default function RecipeDetailScreen() {
 
       {/* ── Add to Meal Plan Modal ─────────────────────────────────────────── */}
       <AddMealModal
-        fixedRecipe={{ id: "", title: recipe.title }}
+        fixedRecipe={{ id: String(recipe.id ?? ""), title: recipe.title }}
         visible={mealPlanModalOpen}
         onClose={() => setMealPlanModalOpen(false)}
       />
