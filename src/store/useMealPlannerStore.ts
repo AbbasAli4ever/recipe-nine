@@ -116,21 +116,17 @@ export const useMealPlannerStore = create<MealPlannerState>((set, get) => ({
   addMeal: async (meal) => {
     const recipeIdNum = Number(meal.recipeId);
     if (!recipeIdNum || isNaN(recipeIdNum)) {
-      console.warn("addMeal: invalid recipeId", meal.recipeId);
-      return;
+      throw new Error(
+        `Recipe ID "${meal.recipeId}" is not a valid number. The recipe may not have been saved to the server yet.`,
+      );
     }
-
-    try {
-      await apiCreateMeal({
-        date: `${meal.date}T12:00:00.000Z`,
-        type: MEAL_TYPE_TO_BACKEND[meal.mealType],
-        recipeId: recipeIdNum,
-      });
-      // Refetch the current week so the UI updates with fresh data
-      await get().fetchWeekMeals();
-    } catch (error: any) {
-      console.error("Failed to create meal:", error?.message ?? error);
-    }
+    await apiCreateMeal({
+      date: `${meal.date}T12:00:00.000Z`,
+      type: MEAL_TYPE_TO_BACKEND[meal.mealType],
+      recipeId: recipeIdNum,
+    });
+    // Refetch the current week so the UI updates with fresh data
+    await get().fetchWeekMeals();
   },
 
   removeMeal: async (id) => {

@@ -119,6 +119,7 @@ interface JwtPayload {
   sub: number;
   email: string;
   name: string;
+  profileImage?: string;
   iat: number;
   exp: number;
 }

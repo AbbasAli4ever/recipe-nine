@@ -14,6 +14,7 @@ export interface User {
   id: number;
   email: string;
   name: string;
+  profilePic?: string | null;
 }
 
 interface AuthResponse {
@@ -24,7 +25,12 @@ interface AuthResponse {
 function userFromToken(token: string): User | null {
   const payload = decodeToken(token);
   if (!payload) return null;
-  return { id: payload.sub, email: payload.email, name: payload.name };
+  return {
+    id: payload.sub,
+    email: payload.email,
+    name: payload.name,
+    profilePic: payload.profileImage ?? null,
+  };
 }
 
 async function handleAuthResponse(data: AuthResponse): Promise<User> {
@@ -110,4 +116,74 @@ export const restoreUser = async (): Promise<User | null> => {
   global.accessToken = null;
   await removeAccessToken();
   return null;
+};
+
+/**
+ * Fetch the current user profile (GET /user/me).
+ * Returns fresh data including a presigned profilePic URL.
+ */
+export const fetchMe = async (): Promise<User> => {
+  const { data } = await api.get<{
+    id: number;
+    name: string;
+    email: string;
+    profilePic: string | null;
+  }>("/user/me");
+  return {
+    id: data.id,
+    name: data.name,
+    email: data.email,
+    profilePic: data.profilePic ?? null,
+  };
+};
+
+/**
+ * Update the user's profile (PATCH /user/updateProfile).
+ * Sends multipart/form-data with an optional newName and/or image file.
+ * Returns the updated user with a fresh presigned profilePic URL.
+ */
+export const updateProfile = async ({
+  newName,
+  imageUri,
+}: {
+  newName?: string;
+  imageUri?: string;
+}): Promise<User> => {
+  const formData = new FormData();
+
+  if (newName) {
+    formData.append("newName", newName);
+  }
+
+  if (imageUri) {
+    const filename = imageUri.split("/").pop() ?? "profile.jpg";
+    const ext = filename.split(".").pop()?.toLowerCase();
+    const mimeType =
+      ext === "png"
+        ? "image/png"
+        : ext === "webp"
+          ? "image/webp"
+          : "image/jpeg";
+    formData.append("image", {
+      uri: imageUri,
+      name: filename,
+      type: mimeType,
+    } as unknown as Blob);
+  }
+
+  const { data } = await api.patch<{
+    id: number;
+    name: string;
+    email: string;
+    profilePic: string | null;
+  }>("/user/updateProfile", formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+
+  return {
+    id: data.id,
+    name: data.name,
+    email: data.email,
+    profilePic: data.profilePic ?? null,
+  };
 };

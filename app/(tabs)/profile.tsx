@@ -1,19 +1,13 @@
+import { fetchMe, logout } from "@/src/services/authService";
 import { getRecipe } from "@/src/services/recipeService";
 import { useAuthStore } from "@/src/store/useAuthStore";
 import { useMealPlannerStore } from "@/src/store/useMealPlannerStore";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import {
-  Alert,
-  ScrollView,
-  Switch,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Alert, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { logout } from "../../src/services/authService";
 
 // ── Stat Card ────────────────────────────────────────────────────────────────
 
@@ -80,11 +74,11 @@ export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const user = useAuthStore((s) => s.user);
   const setUser = useAuthStore((s) => s.setUser);
+  const updateUser = useAuthStore((s) => s.updateUser);
   const meals = useMealPlannerStore((s) => s.meals);
 
   const [recipesCount, setRecipesCount] = useState(0);
   const [favoritesCount, setFavoritesCount] = useState(0);
-  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
 
   const fetchStats = useCallback(async () => {
     try {
@@ -98,9 +92,23 @@ export default function ProfileScreen() {
     }
   }, []);
 
+  // Fetch fresh user profile (including presigned profilePic URL) on mount
+  const refreshProfile = useCallback(async () => {
+    try {
+      const freshUser = await fetchMe();
+      updateUser({
+        name: freshUser.name,
+        profilePic: freshUser.profilePic,
+      });
+    } catch {
+      // non-critical — keep existing data
+    }
+  }, [updateUser]);
+
   useEffect(() => {
     fetchStats();
-  }, [fetchStats]);
+    refreshProfile();
+  }, [fetchStats, refreshProfile]);
 
   const handleLogout = async () => {
     Alert.alert("Logout", "Are you sure you want to logout?", [
@@ -125,20 +133,29 @@ export default function ProfileScreen() {
   const username = user?.email ? `@${user.email.split("@")[0]}` : "@user";
 
   return (
-    <View className="flex-1 bg-[#F5F5F5]">
+    <View className="flex-1 bg-[#009F0B]" style={{ paddingTop: insets.top }}>
       <ScrollView
+        className="flex-1 bg-[#F5F5F5]"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 40 }}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 100 }}
+        keyboardDismissMode="on-drag"
+        keyboardShouldPersistTaps="handled"
+        nestedScrollEnabled={true}
       >
         {/* ── Green Header ───────────────────────────────────────────── */}
-        <View
-          className="bg-[#009F0B] rounded-b-3xl pb-8 px-5"
-          style={{ paddingTop: insets.top + 16 }}
-        >
+        <View className="bg-[#009F0B] rounded-b-3xl pb-8 px-5 pt-4">
           <View className="flex-row items-center">
-            {/* Avatar placeholder */}
+            {/* Avatar */}
             <View className="w-20 h-20 rounded-full bg-gray-300 border-[3px] border-white/40 items-center justify-center overflow-hidden">
-              <Ionicons name="person" size={40} color="#fff" />
+              {user?.profilePic ? (
+                <Image
+                  source={{ uri: user.profilePic }}
+                  style={{ width: "100%", height: "100%" }}
+                  contentFit="cover"
+                />
+              ) : (
+                <Ionicons name="person" size={40} color="#fff" />
+              )}
             </View>
             <View className="ml-4">
               <Text className="text-white text-xl font-bold">
@@ -185,13 +202,13 @@ export default function ProfileScreen() {
               label="Planned Meals"
               onPress={() => router.push("/(tabs)/planner")}
             />
-            <StatCard
+            {/* <StatCard
               icon={<Ionicons name="cart-outline" size={24} color="#3B82F6" />}
               iconBg="#DBEAFE"
               value={0}
               label="Grocery Items"
               onPress={() => router.push("/(tabs)/grocery")}
-            />
+            /> */}
           </View>
         </View>
 
@@ -216,7 +233,7 @@ export default function ProfileScreen() {
         </View>
 
         {/* ── Preferences Section ────────────────────────────────────── */}
-        <View className="mx-4 mt-5 bg-white rounded-2xl px-5 py-2">
+        {/* <View className="mx-4 mt-5 bg-white rounded-2xl px-5 py-2">
           <TouchableOpacity
             activeOpacity={0.6}
             className="flex-row items-center py-4"
@@ -244,14 +261,14 @@ export default function ProfileScreen() {
               thumbColor="#FFFFFF"
             />
           </View>
-        </View>
+        </View> */}
 
         {/* ── Quick Access Section ───────────────────────────────────── */}
         <View className="mx-4 mt-5 bg-white rounded-2xl px-5 py-1">
           <Text className="text-base font-bold text-black pt-4 pb-1 px-2">
             Quick Access
           </Text>
-          <QuickAccessRow
+          {/* <QuickAccessRow
             icon={
               <MaterialCommunityIcons
                 name="food-apple-outline"
@@ -263,7 +280,7 @@ export default function ProfileScreen() {
             onPress={() =>
               Alert.alert("My Pantry", "Pantry feature coming soon!")
             }
-          />
+          /> */}
           <View className="h-[1px] bg-gray-100 mx-2" />
           <QuickAccessRow
             icon={
@@ -280,12 +297,10 @@ export default function ProfileScreen() {
           <QuickAccessRow
             icon={<Ionicons name="person-outline" size={22} color="#009F0B" />}
             label="Edit Profile"
-            onPress={() =>
-              Alert.alert("Edit Profile", "Edit Profile feature coming soon!")
-            }
+            onPress={() => router.push("/edit-profile")}
           />
           <View className="h-[1px] bg-gray-100 mx-2" />
-          <QuickAccessRow
+          {/* <QuickAccessRow
             icon={<Ionicons name="globe-outline" size={22} color="#009F0B" />}
             label="Language & Region"
             onPress={() =>
@@ -304,7 +319,7 @@ export default function ProfileScreen() {
             onPress={() =>
               Alert.alert("App Settings", "App Settings feature coming soon!")
             }
-          />
+          /> */}
         </View>
 
         {/* ── Logout Button ──────────────────────────────────────────── */}

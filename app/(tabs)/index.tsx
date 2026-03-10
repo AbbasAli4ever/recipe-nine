@@ -12,6 +12,7 @@ import {
   Text,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
@@ -73,6 +74,7 @@ export default function HomeScreen() {
   const [activeSlide, setActiveSlide] = useState(0);
   const flatListRef = useRef<FlatList>(null);
   const { openGenerateModal } = useRecipeStore();
+  const insets = useSafeAreaInsets();
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const index = Math.round(e.nativeEvent.contentOffset.x / CARD_WIDTH);
@@ -80,16 +82,15 @@ export default function HomeScreen() {
   };
 
   return (
-    <ScrollView
-      className="flex-1 bg-[#F5F5F5]"
-      showsVerticalScrollIndicator={false}
-    >
-      {/* Header */}
-      <View className="px-5 pt-14 pb-4 flex-row items-center gap-3">
-        <ScalePressable className="w-[44px] h-[44px] rounded-full bg-white items-center justify-center border border-gray-200">
-          <Ionicons name="menu-outline" size={22} color="#1A1A1A" />
-        </ScalePressable>
-        <View className="flex-1">
+    <View className="flex-1 bg-[#F5F5F5]" style={{ paddingTop: insets.top }}>
+      <ScrollView
+        className="flex-1"
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+      >
+        {/* Header */}
+        <View className="px-5 pb-4 pt-3">
           <Text className="text-[20px] font-bold font-inter text-[#1A1A1A]">
             Welcome back! 👋
           </Text>
@@ -97,30 +98,29 @@ export default function HomeScreen() {
             Let&apos;s cook something amazing today
           </Text>
         </View>
-      </View>
 
-      {/* AI Recipe Generator Card */}
-      <View className="mx-5 mt-2 bg-[#E8F5E9] rounded-2xl items-center py-6 px-5">
-        <SparkleIcon />
-        <Text className="text-[22px] font-bold font-inter text-[#1A1A1A] mt-3">
-          AI Recipe Generator
-        </Text>
-        <Text className="text-[14px] font-inter text-[#6B6B6B] mt-1">
-          Tell us what you want to cook
-        </Text>
-        <ScalePressable
-          onPress={openGenerateModal}
-          className="bg-[#009F0B] flex-row items-center gap-2 mt-4 px-6 py-3 rounded-full"
-        >
-          <Ionicons name="add" size={18} color="white" />
-          <Text className="text-white font-medium font-inter text-[15px]">
-            Generate Recipe
+        {/* AI Recipe Generator Card */}
+        <View className="mx-5 mt-2 bg-[#E8F5E9] rounded-2xl items-center py-6 px-5">
+          <SparkleIcon />
+          <Text className="text-[22px] font-bold font-inter text-[#1A1A1A] mt-3">
+            AI Recipe Generator
           </Text>
-        </ScalePressable>
-      </View>
+          <Text className="text-[14px] font-inter text-[#6B6B6B] mt-1">
+            Tell us what you want to cook
+          </Text>
+          <ScalePressable
+            onPress={openGenerateModal}
+            className="bg-[#009F0B] flex-row items-center gap-2 mt-4 px-6 py-3 rounded-full"
+          >
+            <Ionicons name="add" size={18} color="white" />
+            <Text className="text-white font-medium font-inter text-[15px]">
+              Generate Recipe
+            </Text>
+          </ScalePressable>
+        </View>
 
-      {/* Expiring Soon Card */}
-      {/* <View className="mx-5 mt-4 bg-white rounded-2xl px-5 py-4 flex-row items-center justify-between">
+        {/* Expiring Soon Card */}
+        {/* <View className="mx-5 mt-4 bg-white rounded-2xl px-5 py-4 flex-row items-center justify-between">
         <View>
           <Text className="text-[16px] font-semibold font-inter text-[#1A1A1A]">
             Chicken Breast
@@ -139,99 +139,100 @@ export default function HomeScreen() {
         <Text className="text-[14px] font-inter text-[#6B6B6B]">3 days</Text>
       </View> */}
 
-      {/* Smart Suggestions Carousel */}
-      <View className="mt-4">
-        <FlatList
-          ref={flatListRef}
-          data={SUGGESTIONS}
-          horizontal
-          pagingEnabled={false}
-          snapToInterval={CARD_WIDTH + 12}
-          decelerationRate="fast"
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 20 }}
-          onScroll={onScroll}
-          scrollEventThrottle={16}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <View
-              style={{ width: CARD_WIDTH, marginRight: 12 }}
-              className="bg-[#2D2D2D] rounded-2xl px-5 py-5"
-            >
-              <View className="flex-row items-center gap-2 mb-3">
-                <MaterialCommunityIcons
-                  name="lightbulb-on-outline"
-                  size={22}
-                  color="white"
-                />
-                <Text className="text-white text-[18px] font-bold font-inter">
-                  Smart Suggestions
-                </Text>
-              </View>
-              <View className="bg-[#3D3D3D] rounded-xl px-4 py-3">
-                <Text className="text-[#D4D4D4] text-[14px] font-inter leading-[22px]">
-                  {item.text}
-                  <Text className="text-white font-bold">{item.bold}</Text>!
-                </Text>
-              </View>
-              <ScalePressable
-                onPress={openGenerateModal}
-                className="bg-[#4D4D4D] self-start mt-3 px-4 py-2.5 rounded-lg"
+        {/* Smart Suggestions Carousel */}
+        <View className="mt-4">
+          <FlatList
+            ref={flatListRef}
+            data={SUGGESTIONS}
+            horizontal
+            pagingEnabled={false}
+            snapToInterval={CARD_WIDTH + 12}
+            decelerationRate="fast"
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ paddingHorizontal: 20 }}
+            onScroll={onScroll}
+            scrollEventThrottle={16}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+              <View
+                style={{ width: CARD_WIDTH, marginRight: 12 }}
+                className="bg-[#2D2D2D] rounded-2xl px-5 py-5"
               >
-                <Text className="text-white text-[14px] font-inter font-medium">
-                  Generate Recipe
-                </Text>
-              </ScalePressable>
-            </View>
-          )}
-        />
-        {/* Dots */}
-        <View className="flex-row items-center justify-center gap-1.5 mt-3">
-          {SUGGESTIONS.map((_, i) => (
-            <View
-              key={i}
-              className={`h-[6px] rounded-full ${
-                i === activeSlide
-                  ? "bg-[#2D2D2D] w-[18px]"
-                  : "bg-[#C4C4C4] w-[6px]"
-              }`}
-            />
-          ))}
-        </View>
-      </View>
-
-      {/* Popular Recipes */}
-      <View className="mt-5 px-5 pb-8">
-        <Text className="text-[20px] font-bold font-inter text-[#1A1A1A] mb-3">
-          Popular Recipes
-        </Text>
-        <FlatList
-          data={POPULAR_RECIPES}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <ScalePressable
-              style={{ width: (SCREEN_WIDTH - 52) / 2, marginRight: 12 }}
-              className="rounded-2xl overflow-hidden bg-white"
-            >
-              <Image
-                source={{ uri: item.image }}
-                style={{ width: "100%", height: 140 }}
-                contentFit="cover"
-              />
-              <View className="px-3 py-2.5">
-                <Text
-                  className="text-[14px] font-bold font-inter text-[#1A1A1A]"
-                  numberOfLines={1}
+                <View className="flex-row items-center gap-2 mb-3">
+                  <MaterialCommunityIcons
+                    name="lightbulb-on-outline"
+                    size={22}
+                    color="white"
+                  />
+                  <Text className="text-white text-[18px] font-bold font-inter">
+                    Smart Suggestions
+                  </Text>
+                </View>
+                <View className="bg-[#3D3D3D] rounded-xl px-4 py-3">
+                  <Text className="text-[#D4D4D4] text-[14px] font-inter leading-[22px]">
+                    {item.text}
+                    <Text className="text-white font-bold">{item.bold}</Text>!
+                  </Text>
+                </View>
+                <ScalePressable
+                  onPress={openGenerateModal}
+                  className="bg-[#4D4D4D] self-start mt-3 px-4 py-2.5 rounded-lg"
                 >
-                  {item.title}
-                </Text>
+                  <Text className="text-white text-[14px] font-inter font-medium">
+                    Generate Recipe
+                  </Text>
+                </ScalePressable>
               </View>
-            </ScalePressable>
-          )}
-        />
-      </View>
-    </ScrollView>
+            )}
+          />
+          {/* Dots */}
+          <View className="flex-row items-center justify-center gap-1.5 mt-3">
+            {SUGGESTIONS.map((_, i) => (
+              <View
+                key={i}
+                className={`h-[6px] rounded-full ${
+                  i === activeSlide
+                    ? "bg-[#2D2D2D] w-[18px]"
+                    : "bg-[#C4C4C4] w-[6px]"
+                }`}
+              />
+            ))}
+          </View>
+        </View>
+
+        {/* Popular Recipes */}
+        <View className="mt-5 px-5 pb-8">
+          <Text className="text-[20px] font-bold font-inter text-[#1A1A1A] mb-3">
+            Popular Recipes
+          </Text>
+          <FlatList
+            data={POPULAR_RECIPES}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+              <ScalePressable
+                style={{ width: (SCREEN_WIDTH - 52) / 2, marginRight: 12 }}
+                className="rounded-2xl overflow-hidden bg-white"
+              >
+                <Image
+                  source={{ uri: item.image }}
+                  style={{ width: "100%", height: 140 }}
+                  contentFit="cover"
+                />
+                <View className="px-3 py-2.5">
+                  <Text
+                    className="text-[14px] font-bold font-inter text-[#1A1A1A]"
+                    numberOfLines={1}
+                  >
+                    {item.title}
+                  </Text>
+                </View>
+              </ScalePressable>
+            )}
+          />
+        </View>
+      </ScrollView>
+    </View>
   );
 }

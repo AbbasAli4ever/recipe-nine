@@ -67,7 +67,43 @@ export async function generateRecipe(
       throw new Error("Recipe generation failed");
     }
 
-    return response.data.data;
+    // The backend saves the recipe to the DB and returns the full object.
+    // Depending on the response shape, the id may live at different levels.
+    const raw: any = response.data.data ?? response.data;
+    const recipe: Recipe = {
+      id: raw.id ?? raw._id ?? raw.recipeId,
+      title: raw.title,
+      cookingTime: raw.cookingTime,
+      ingredients: raw.ingredients ?? [],
+      steps: raw.steps ?? [],
+      nutrition: raw.nutrition ?? {
+        calories: 0,
+        protein: 0,
+        carbs: 0,
+        fiber: 0,
+        fats: 0,
+      },
+      imageUrl: raw.imageUrl ?? "",
+    };
+
+    // If the generate response didn't include an id, fetch the user's
+    // recipes and locate the one we just created so we have a real DB id.
+    if (!recipe.id) {
+      try {
+        const listRes = await api.get("/recipe/getRecipes");
+        const list: any[] = listRes.data?.data ?? [];
+        const match = list.find(
+          (r: any) => r.title?.toLowerCase() === recipe.title?.toLowerCase(),
+        );
+        if (match) {
+          recipe.id = match.id ?? match._id;
+        }
+      } catch {
+        // non-critical — the recipe still works, just can't add to meal plan
+      }
+    }
+
+    return recipe;
   } catch (error: any) {
     // 401 — not authenticated (token expired and refresh also failed)
     if (error?.response?.status === 401) {

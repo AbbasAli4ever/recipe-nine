@@ -71,6 +71,8 @@ export function AddMealModal({
   const [selectedRecipe, setSelectedRecipe] = useState<any>(null);
   const [showRecipeDropdown, setShowRecipeDropdown] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   // Date selection (only used in fixedRecipe mode)
   const [selectedDate, setSelectedDate] = useState(
@@ -84,11 +86,12 @@ export function AddMealModal({
     if (isVisible) {
       setSelectedMealType(fixedRecipe ? "Breakfast" : modalMealType);
       setSelectedRecipe(
-        fixedRecipe ? { _id: fixedRecipe.id, title: fixedRecipe.title } : null,
+        fixedRecipe ? { id: fixedRecipe.id, title: fixedRecipe.title } : null,
       );
       setShowMealTypeDropdown(false);
       setShowRecipeDropdown(false);
       setShowDateDropdown(false);
+      setSubmitError(null);
       if (fixedRecipe) {
         setSelectedDate(new Date().toISOString().split("T")[0]);
       }
@@ -111,16 +114,50 @@ export function AddMealModal({
   const effectiveDate = fixedRecipe ? selectedDate : modalDate;
 
   const handleAddToPlan = async () => {
-    if (!selectedRecipe) return;
-    const recipeId = String(selectedRecipe._id || selectedRecipe.id || "");
-    if (!recipeId) return;
-    await addMeal({
-      recipeId,
-      recipeTitle: selectedRecipe.title,
-      mealType: selectedMealType,
-      date: effectiveDate,
-    });
-    handleClose();
+    if (!selectedRecipe || submitting) return;
+    let recipeId = String(selectedRecipe.id ?? "");
+
+    // If the recipe has no id (e.g. freshly generated), look it up by title
+    if (!recipeId || recipeId === "undefined" || recipeId === "null") {
+      setSubmitting(true);
+      setSubmitError(null);
+      try {
+        const res = await getRecipe();
+        const list: any[] = res?.data ?? [];
+        const match = list.find(
+          (r: any) =>
+            r.title?.toLowerCase() === selectedRecipe.title?.toLowerCase(),
+        );
+        if (match) {
+          recipeId = String(match.id ?? match._id ?? "");
+        }
+      } catch {
+        // ignore — fall through to the error below
+      }
+      if (!recipeId || recipeId === "undefined" || recipeId === "null") {
+        setSubmitting(false);
+        setSubmitError(
+          "Could not find this recipe in your saved recipes. Please try again.",
+        );
+        return;
+      }
+    }
+
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      await addMeal({
+        recipeId,
+        recipeTitle: selectedRecipe.title,
+        mealType: selectedMealType,
+        date: effectiveDate,
+      });
+      handleClose();
+    } catch (e: any) {
+      setSubmitError(e?.message ?? "Failed to add meal. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -392,17 +429,35 @@ export function AddMealModal({
             </View>
           )}
 
+          {/* Error message */}
+          {submitError ? (
+            <View
+              className="mb-3 rounded-xl px-4 py-3"
+              style={{
+                backgroundColor: "#fef2f2",
+                borderColor: "#fca5a5",
+                borderWidth: 1,
+              }}
+            >
+              <Text className="text-red-600 text-sm">{submitError}</Text>
+            </View>
+          ) : null}
+
           {/* Add to Plan Button */}
           <Pressable
-            className="rounded-xl py-4 items-center"
+            className="rounded-xl py-4 items-center flex-row justify-center gap-2"
             style={{
-              backgroundColor: selectedRecipe ? "#009F0B" : "#B0B0B0",
+              backgroundColor:
+                selectedRecipe && !submitting ? "#009F0B" : "#B0B0B0",
             }}
             onPress={handleAddToPlan}
-            disabled={!selectedRecipe}
+            disabled={!selectedRecipe || submitting}
           >
+            {submitting ? (
+              <ActivityIndicator color="white" size="small" />
+            ) : null}
             <Text className="text-white text-base font-semibold">
-              Add to Plan
+              {submitting ? "Adding…" : "Add to Plan"}
             </Text>
           </Pressable>
         </Pressable>

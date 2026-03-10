@@ -5,6 +5,13 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Fix TextInput not typeable on web (RN Web sets user-select:none globally) */
+input,
+textarea {
+  user-select: auto;
+  -webkit-user-select: auto;
+}
+
 @layer components {
   .font-inter {
     font-family: "Inter", sans-serif;

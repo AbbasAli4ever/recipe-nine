@@ -1,4 +1,5 @@
 import axios from "axios";
+import Constants from "expo-constants";
 import {
   getRefreshToken,
   removeRefreshToken,
@@ -6,17 +7,18 @@ import {
   saveRefreshToken,
 } from "../utils/tokenStorage";
 
-/**
- * Resolve the API base URL dynamically.
- *
- * - On a physical device the Expo Metro bundler URI (e.g. "192.168.1.5:8081")
- *   is available via Constants.expoConfig.hostUri. We strip the port and
- *   replace it with the backend port so the device can reach the dev machine.
- * - On the web browser / simulator, localhost works fine as a fallback.
- * - In production, replace the fallback with your real API URL or read it
- *   from process.env.EXPO_PUBLIC_API_URL.
- */
 function getBaseUrl(): string {
+  const devMode = process.env.EXPO_PUBLIC_DEV_MODE === "true";
+  if (devMode) {
+    const devPort = process.env.EXPO_PUBLIC_DEV_MODE_PORT || "3000";
+    // Use the Expo bundler's host IP so physical devices / emulators can reach the backend
+    const hostUri = Constants.expoConfig?.hostUri; // e.g. "192.168.1.5:8081"
+    if (hostUri) {
+      const host = hostUri.split(":")[0];
+      return `http://${host}:${devPort}`;
+    }
+    return `http://localhost:${devPort}`;
+  }
   return "https://recipe.swiftnine.com";
 }
 

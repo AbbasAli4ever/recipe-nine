@@ -12,6 +12,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -87,10 +88,13 @@ export default function SignupScreen() {
     }
   };
 
+  const insets = useSafeAreaInsets();
+
   return (
     <KeyboardAvoidingView
-      className="flex-1"
+      className="flex-1 bg-[#F5F5F5]"
       behavior={Platform.OS === "ios" ? "padding" : "height"}
+      style={{ paddingTop: insets.top }}
     >
       <ScrollView
         contentContainerStyle={{ flexGrow: 1 }}

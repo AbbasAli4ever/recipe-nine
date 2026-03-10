@@ -69,7 +69,7 @@ export default function TabLayout() {
             ),
           }}
         />
-        <Tabs.Screen
+        {/* <Tabs.Screen
           name="grocery"
           options={{
             title: "Grocery",
@@ -77,7 +77,7 @@ export default function TabLayout() {
               <Ionicons name="cart-outline" size={size} color={color} />
             ),
           }}
-        />
+        /> */}
         <Tabs.Screen
           name="planner"
           options={{

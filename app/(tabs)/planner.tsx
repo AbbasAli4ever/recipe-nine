@@ -9,6 +9,7 @@ import {
   Text,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const MEAL_TYPES: MealType[] = ["Breakfast", "Lunch", "Dinner", "Snack"];
 
@@ -48,6 +49,7 @@ function getTodayStr(): string {
 }
 
 export default function PlannerScreen() {
+  const insets = useSafeAreaInsets();
   const {
     weekStart,
     meals,
@@ -98,7 +100,7 @@ export default function PlannerScreen() {
       <View
         style={{
           backgroundColor: "#009F0B",
-          paddingTop: 56,
+          paddingTop: insets.top + 12,
           paddingBottom: 20,
           paddingHorizontal: 20,
           borderBottomLeftRadius: 0,
@@ -152,6 +154,8 @@ export default function PlannerScreen() {
           className="flex-1 px-4 pt-3"
           contentContainerStyle={{ paddingBottom: 30 }}
           showsVerticalScrollIndicator={false}
+          keyboardDismissMode="on-drag"
+          keyboardShouldPersistTaps="handled"
         >
           {weekDays.map((day) => {
             const isToday = day.date === todayStr;

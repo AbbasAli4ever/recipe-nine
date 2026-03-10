@@ -509,7 +509,6 @@ export default function RecipeDetailScreen() {
   const insets = useSafeAreaInsets();
   const { recipe, metadata } = useRecipeStore();
   const [activeTab, setActiveTab] = useState<Tab>("Ingredients");
-  const [saved, setSaved] = useState(false);
   const [cookingMode, setCookingMode] = useState(false);
   const [mealPlanModalOpen, setMealPlanModalOpen] = useState(false);
 
@@ -579,30 +578,6 @@ export default function RecipeDetailScreen() {
           }}
         >
           <Ionicons name="chevron-back" size={20} color="#1A1A1A" />
-        </Pressable>
-
-        {/* Save button */}
-        <Pressable
-          onPress={() => setSaved((v) => !v)}
-          style={{
-            position: "absolute",
-            top: insets.top + 12,
-            right: 16,
-            paddingHorizontal: 18,
-            paddingVertical: 8,
-            borderRadius: 20,
-            backgroundColor: saved ? "#009F0B" : "rgba(255,255,255,0.88)",
-          }}
-        >
-          <Text
-            style={{
-              color: saved ? "#fff" : "#1A1A1A",
-              fontWeight: "600",
-              fontSize: 14,
-            }}
-          >
-            Save
-          </Text>
         </Pressable>
       </View>
 
