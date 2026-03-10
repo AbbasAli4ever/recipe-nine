@@ -21,16 +21,127 @@ import {
 import { ScalePressable } from "./ScalePressable";
 
 const CUISINES = [
-  "Italian",
-  "Indian",
-  "Chinese",
-  "Mexican",
-  "Thai",
-  "Japanese",
+  "Afghan",
+  "African",
+  "Albanian",
+  "Algerian",
   "American",
-  "Mediterranean",
-  "Korean",
+  "Argentinian",
+  "Armenian",
+  "Australian",
+  "Austrian",
+  "Azerbaijani",
+  "Bangladeshi",
+  "Basque",
+  "Belgian",
+  "Bolivian",
+  "Bosnian",
+  "Brazilian",
+  "British",
+  "Bulgarian",
+  "Burmese",
+  "Cajun",
+  "Cambodian",
+  "Canadian",
+  "Caribbean",
+  "Chilean",
+  "Chinese",
+  "Colombian",
+  "Costa Rican",
+  "Croatian",
+  "Cuban",
+  "Czech",
+  "Danish",
+  "Dominican",
+  "Dutch",
+  "Ecuadorian",
+  "Egyptian",
+  "English",
+  "Estonian",
+  "Ethiopian",
+  "Filipino",
+  "Finnish",
   "French",
+  "Georgian",
+  "German",
+  "Ghanaian",
+  "Greek",
+  "Guatemalan",
+  "Haitian",
+  "Hawaiian",
+  "Hungarian",
+  "Icelandic",
+  "Indian",
+  "Indonesian",
+  "Iranian",
+  "Iraqi",
+  "Irish",
+  "Israeli",
+  "Italian",
+  "Jamaican",
+  "Japanese",
+  "Jordanian",
+  "Kazakh",
+  "Kenyan",
+  "Korean",
+  "Kurdish",
+  "Laotian",
+  "Latvian",
+  "Lebanese",
+  "Libyan",
+  "Lithuanian",
+  "Malaysian",
+  "Maltese",
+  "Mediterranean",
+  "Mexican",
+  "Mongolian",
+  "Moroccan",
+  "Mozambican",
+  "Nepalese",
+  "Nigerian",
+  "Norwegian",
+  "Pakistani",
+  "Palestinian",
+  "Panamanian",
+  "Paraguayan",
+  "Peruvian",
+  "Polish",
+  "Portuguese",
+  "Puerto Rican",
+  "Romanian",
+  "Russian",
+  "Salvadoran",
+  "Saudi",
+  "Scottish",
+  "Senegalese",
+  "Serbian",
+  "Singaporean",
+  "Slovak",
+  "Slovenian",
+  "Somali",
+  "South African",
+  "Spanish",
+  "Sri Lankan",
+  "Sudanese",
+  "Swedish",
+  "Swiss",
+  "Syrian",
+  "Taiwanese",
+  "Tanzanian",
+  "Thai",
+  "Tibetan",
+  "Trinidadian",
+  "Tunisian",
+  "Turkish",
+  "Ugandan",
+  "Ukrainian",
+  "Uruguayan",
+  "Uzbek",
+  "Venezuelan",
+  "Vietnamese",
+  "Welsh",
+  "Yemeni",
+  "Zimbabwean",
 ];
 
 const SKILL_LEVELS = [
@@ -51,7 +162,9 @@ export function GenerateRecipeModal() {
   const router = useRouter();
 
   const [modalStep, setModalStep] = useState(1);
-  const [selectedCuisine, setSelectedCuisine] = useState("");
+  const [selectedCuisine, setSelectedCuisine] = useState<string | null>(null);
+  const [cuisineSearch, setCuisineSearch] = useState("");
+  const cuisineInputRef = useRef<TextInput>(null);
   const [dishName, setDishName] = useState("");
   const [peopleCount, setPeopleCount] = useState("4");
   const [showCuisineDropdown, setShowCuisineDropdown] = useState(false);
@@ -119,25 +232,32 @@ export function GenerateRecipeModal() {
     setShowSkillDropdown(false);
     setModalStep(1);
     setGenerateError(null);
+    setSelectedCuisine(null);
+    setCuisineSearch("");
+    setDishName("");
+    setPeopleCount("4");
+    setSelectedSkillLevel("");
+    setDietaryRestrictions("");
   };
 
   const handleGenerate = async () => {
     if (generating) return;
     const skillLvl: SkillLevel = skillMap[selectedSkillLevel] ?? "Easy";
     const personsNum = parseInt(peopleCount, 10) || 1;
+    const cuisine = selectedCuisine ?? "Any";
 
     setGenerating(true);
     setGenerateError(null);
     try {
       const recipe = await generateRecipe({
-        recipeName: dishName.trim() || selectedCuisine,
-        cuisineType: selectedCuisine || "Any",
+        recipeName: dishName.trim() || cuisine,
+        cuisineType: cuisine,
         persons: personsNum,
         skillLvl,
         dietaryRestrictions: dietaryRestrictions.trim() || undefined,
       });
       setRecipe(recipe, {
-        cuisine: selectedCuisine || "Any",
+        cuisine: cuisine,
         skillLevel: skillMap[selectedSkillLevel] ?? "Easy",
         persons: personsNum,
       });
@@ -193,35 +313,73 @@ export function GenerateRecipeModal() {
                     <Text className="text-[14px] font-semibold font-inter text-[#1A1A1A] mb-2">
                       Cuisine Preference
                     </Text>
-                    <ScalePressable
-                      onPress={() => {
-                        setShowCuisineDropdown(!showCuisineDropdown);
-                        setShowSkillDropdown(false);
-                      }}
-                      className="bg-[#F5F5F5] h-[50px] px-4 rounded-lg flex-row items-center justify-between"
-                    >
-                      <Text
-                        className={`text-[15px] font-inter ${
-                          selectedCuisine ? "text-[#1A1A1A]" : "text-[#9E9E9E]"
-                        }`}
-                      >
-                        {selectedCuisine || "Select cuisine.."}
-                      </Text>
-                      <Ionicons
-                        name={
-                          showCuisineDropdown ? "chevron-up" : "chevron-down"
-                        }
-                        size={18}
-                        color="#9E9E9E"
-                      />
-                    </ScalePressable>
                     {showCuisineDropdown ? (
+                      <View className="bg-[#F5F5F5] h-[50px] px-4 rounded-lg flex-row items-center">
+                        <Ionicons
+                          name="search"
+                          size={18}
+                          color="#9E9E9E"
+                          style={{ marginRight: 8 }}
+                        />
+                        <TextInput
+                          ref={cuisineInputRef}
+                          value={cuisineSearch}
+                          onChangeText={setCuisineSearch}
+                          placeholder="Search cuisine..."
+                          placeholderTextColor="#9E9E9E"
+                          autoFocus
+                          className="flex-1 text-[15px] font-inter text-[#1A1A1A]"
+                          style={{ padding: 0 }}
+                        />
+                        <Pressable
+                          onPress={() => {
+                            setShowCuisineDropdown(false);
+                            setCuisineSearch("");
+                          }}
+                          hitSlop={8}
+                        >
+                          <Ionicons
+                            name="close-circle"
+                            size={18}
+                            color="#9E9E9E"
+                          />
+                        </Pressable>
+                      </View>
+                    ) : (
+                      <ScalePressable
+                        onPress={() => {
+                          setShowCuisineDropdown(true);
+                          setShowSkillDropdown(false);
+                        }}
+                        className="bg-[#F5F5F5] h-[50px] px-4 rounded-lg flex-row items-center justify-between"
+                      >
+                        <Text
+                          className={`text-[15px] font-inter ${
+                            selectedCuisine
+                              ? "text-[#1A1A1A]"
+                              : "text-[#9E9E9E]"
+                          }`}
+                        >
+                          {selectedCuisine || "Select cuisine.."}
+                        </Text>
+                        <Ionicons
+                          name="chevron-down"
+                          size={18}
+                          color="#9E9E9E"
+                        />
+                      </ScalePressable>
+                    )}
+                    {showCuisineDropdown && (
                       <View
                         className="absolute left-0 right-0 bg-white border border-gray-200 rounded-lg max-h-[180px] overflow-hidden shadow-lg"
-                        style={{ top: 72, zIndex: 100, elevation: 10 }}
+                        style={{ top: 78, zIndex: 100, elevation: 10 }}
                       >
                         <GHFlatList
-                          data={CUISINES}
+                          data={CUISINES.filter((c) =>
+                            c
+                              .toLowerCase()
+                              .includes(cuisineSearch.toLowerCase()),
+                          )}
                           keyExtractor={(item) => item}
                           nestedScrollEnabled
                           keyboardShouldPersistTaps="handled"
@@ -230,6 +388,7 @@ export function GenerateRecipeModal() {
                               onPress={() => {
                                 setSelectedCuisine(cuisine);
                                 setShowCuisineDropdown(false);
+                                setCuisineSearch("");
                               }}
                               className={`px-4 py-3 border-b border-gray-100 ${
                                 selectedCuisine === cuisine
@@ -242,9 +401,16 @@ export function GenerateRecipeModal() {
                               </Text>
                             </Pressable>
                           )}
+                          ListEmptyComponent={
+                            <View className="px-4 py-3">
+                              <Text className="text-[14px] font-inter text-[#9E9E9E]">
+                                No cuisines found
+                              </Text>
+                            </View>
+                          }
                         />
                       </View>
-                    ) : null}
+                    )}
                   </View>
 
                   {/* Dish Name */}
@@ -290,7 +456,8 @@ export function GenerateRecipeModal() {
                       !selectedCuisine ||
                       !dishName.trim() ||
                       !peopleCount ||
-                      parseInt(peopleCount, 10) < 1
+                      parseInt(peopleCount, 10) < 1 ||
+                      showCuisineDropdown
                     }
                     className="bg-[#009F0B] items-center py-4 rounded-xl flex-row justify-center gap-2"
                     style={{
