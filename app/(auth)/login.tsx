@@ -106,7 +106,8 @@ export default function LoginScreen() {
                   setEmail(t);
                   setEmailError("");
                 }}
-                placeholder="Your email"
+                placeholder="Enter your email"
+                placeholderTextColor="#9CA3AF"
                 keyboardType="email-address"
                 autoCapitalize="none"
                 className={`bg-white h-[50px] px-4 rounded-lg border font-normal font-inter text-[16px] leading-[150%] ${
@@ -130,7 +131,8 @@ export default function LoginScreen() {
                     setPassword(t);
                     setPasswordError("");
                   }}
-                  placeholder="Your password"
+                  placeholder="Enter your password"
+                  placeholderTextColor="#9CA3AF"
                   secureTextEntry={!showPassword}
                   className={`bg-white h-[50px] px-4 pr-12 rounded-lg border font-normal font-inter text-[16px] leading-[150%] ${
                     passwordError ? "border-red-500" : "border-gray-200"

@@ -119,7 +119,8 @@ export default function SignupScreen() {
                   setName(t);
                   setNameError("");
                 }}
-                placeholder="Your name"
+                placeholder="Enter your name"
+                placeholderTextColor="#9CA3AF"
                 autoCapitalize="words"
                 className={`bg-white h-[50px] px-4 rounded-lg border font-normal font-inter text-[16px] leading-[150%] ${
                   nameError ? "border-red-500" : "border-gray-200"
@@ -141,7 +142,8 @@ export default function SignupScreen() {
                   setEmail(t);
                   setEmailError("");
                 }}
-                placeholder="Your email"
+                placeholder="Enter your email"
+                placeholderTextColor="#9CA3AF"
                 keyboardType="email-address"
                 autoCapitalize="none"
                 className={`bg-white h-[50px] px-4 rounded-lg border font-normal font-inter text-[16px] leading-[150%] ${
@@ -166,6 +168,7 @@ export default function SignupScreen() {
                     setPasswordError("");
                   }}
                   placeholder="Type your password"
+                  placeholderTextColor="#9CA3AF"
                   secureTextEntry={!showPassword}
                   className={`bg-white h-[50px] px-4 pr-12 rounded-lg border font-normal font-inter text-[16px] leading-[150%] ${
                     passwordError ? "border-red-500" : "border-gray-200"

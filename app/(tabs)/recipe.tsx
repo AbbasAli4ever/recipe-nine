@@ -7,9 +7,10 @@ import {
 } from "@/src/services/recipeService";
 import { useRecipeStore } from "@/src/store/useRecipeStore";
 import { Ionicons } from "@expo/vector-icons";
+import { useFocusEffect } from "@react-navigation/native";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import {
   Keyboard,
   Pressable,
@@ -31,15 +32,37 @@ export default function RecipeScreen() {
   const { openGenerateModal, setRecipe } = useRecipeStore();
   const router = useRouter();
 
-  async function fetchRecipes() {
-    const res = await getRecipe();
-    console.log("API response sample:", JSON.stringify(res.data?.[0], null, 2));
-    setRecipes(res.data);
-  }
+  useFocusEffect(
+    useCallback(() => {
+      let cancelled = false;
+      (async () => {
+        try {
+          const res = await getRecipe();
+          const list = res?.data ?? res ?? [];
+          if (!cancelled && Array.isArray(list)) {
+            setRecipes(list);
+          }
+        } catch (e) {
+          console.log("fetchRecipes error:", e);
+        }
+      })();
+      return () => {
+        cancelled = true;
+      };
+    }, []),
+  );
 
-  useEffect(() => {
-    fetchRecipes();
-  }, []);
+  async function fetchRecipes() {
+    try {
+      const res = await getRecipe();
+      const list = res?.data ?? res ?? [];
+      if (Array.isArray(list)) {
+        setRecipes(list);
+      }
+    } catch (e) {
+      console.log("fetchRecipes error:", e);
+    }
+  }
 
   const filteredRecipes = recipes.filter((item: any) => {
     const matchesSearch = item.title
