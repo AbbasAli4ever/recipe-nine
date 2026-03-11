@@ -55,6 +55,18 @@ const POPULAR_RECIPES = [
     image:
       "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=400&h=300&fit=crop",
   },
+  {
+    id: "4",
+    title: "Beef Tacos",
+    image:
+      "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=400&h=300&fit=crop",
+  },
+  {
+    id: "5",
+    title: "Margherita Pizza",
+    image:
+      "https://images.unsplash.com/photo-1604068549290-dea0e4a305ca?w=400&h=300&fit=crop",
+  },
 ];
 
 function SparkleIcon() {

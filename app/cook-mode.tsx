@@ -52,12 +52,21 @@ interface CookingModeProps {
   steps: string[];
   recipeTitle: string;
   onClose: () => void;
+  onGoToRecipe: () => void;
+  onGoToHome: () => void;
 }
 
-function CookingModeScreen({ steps, recipeTitle, onClose }: CookingModeProps) {
+function CookingModeScreen({
+  steps,
+  recipeTitle,
+  onClose,
+  onGoToRecipe,
+  onGoToHome,
+}: CookingModeProps) {
   const insets = useSafeAreaInsets();
   const [currentStep, setCurrentStep] = useState(0);
   const [completedSteps, setCompletedSteps] = useState<Set<number>>(new Set());
+  const [showCompletion, setShowCompletion] = useState(false);
 
   const [timerSeconds, setTimerSeconds] = useState(0);
   const [timerRunning, setTimerRunning] = useState(false);
@@ -131,7 +140,7 @@ function CookingModeScreen({ steps, recipeTitle, onClose }: CookingModeProps) {
     if (currentStep < totalSteps - 1) {
       setCurrentStep((s) => s + 1);
     } else {
-      onClose();
+      setShowCompletion(true);
     }
   }
 
@@ -390,6 +399,112 @@ function CookingModeScreen({ steps, recipeTitle, onClose }: CookingModeProps) {
           />
         ))}
       </View>
+
+      {/* Recipe Completion Overlay */}
+      {showCompletion && (
+        <View
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: "rgba(0,0,0,0.45)",
+            alignItems: "center",
+            justifyContent: "center",
+            paddingHorizontal: 24,
+            zIndex: 999,
+          }}
+        >
+          <View
+            style={{
+              backgroundColor: "#fff",
+              borderRadius: 24,
+              paddingHorizontal: 24,
+              paddingTop: 36,
+              paddingBottom: 28,
+              width: "100%",
+              alignItems: "center",
+              shadowColor: "#000",
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.15,
+              shadowRadius: 16,
+              elevation: 8,
+            }}
+          >
+            {/* Checkmark icon */}
+            <View
+              style={{
+                width: 72,
+                height: 72,
+                borderRadius: 36,
+                backgroundColor: "#009F0B",
+                alignItems: "center",
+                justifyContent: "center",
+                marginBottom: 20,
+              }}
+            >
+              <Ionicons name="checkmark" size={40} color="#fff" />
+            </View>
+
+            <Text
+              style={{
+                fontSize: 24,
+                fontWeight: "700",
+                color: "#1A1A1A",
+                marginBottom: 8,
+              }}
+            >
+              Recipe completed!
+            </Text>
+            <Text
+              style={{
+                fontSize: 15,
+                color: "#6B6B6B",
+                marginBottom: 28,
+              }}
+            >
+              Great job! Enjoy your meal!
+            </Text>
+
+            {/* Recipe Screen button */}
+            <Pressable
+              onPress={onGoToRecipe}
+              style={{
+                width: "100%",
+                backgroundColor: "#009F0B",
+                borderRadius: 14,
+                paddingVertical: 16,
+                alignItems: "center",
+                marginBottom: 12,
+              }}
+            >
+              <Text style={{ color: "#fff", fontWeight: "600", fontSize: 16 }}>
+                Recipe Screen
+              </Text>
+            </Pressable>
+
+            {/* Back to Home button */}
+            <Pressable
+              onPress={onGoToHome}
+              style={{
+                width: "100%",
+                borderWidth: 1.5,
+                borderColor: "#009F0B",
+                borderRadius: 14,
+                paddingVertical: 16,
+                alignItems: "center",
+              }}
+            >
+              <Text
+                style={{ color: "#009F0B", fontWeight: "600", fontSize: 16 }}
+              >
+                Back to Home
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+      )}
 
       {/* Bottom nav */}
       <View
@@ -761,6 +876,14 @@ export default function CookModeScreen() {
             steps={activeRecipe.steps ?? []}
             recipeTitle={activeRecipe.title ?? ""}
             onClose={() => setActiveRecipe(null)}
+            onGoToRecipe={() => {
+              setActiveRecipe(null);
+              router.push("/recipe-detail");
+            }}
+            onGoToHome={() => {
+              setActiveRecipe(null);
+              router.push("/(tabs)");
+            }}
           />
         )}
       </Modal>
