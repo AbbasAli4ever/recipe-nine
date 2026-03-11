@@ -4,6 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Link, useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -76,6 +77,7 @@ export default function SignupScreen() {
   };
 
   const handleSignup = async () => {
+    Keyboard.dismiss();
     if (!validate()) return;
     try {
       const user = await signup(email, password, name);
