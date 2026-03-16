@@ -56,6 +56,30 @@ const AUTH_ROUTES = [
   "/auth/oauth/apple",
 ];
 
+// Intercept 403 credit-exhausted responses and trigger upgrade modal
+let _openUpgradeModal:
+  | ((trigger: "credits_exhausted" | "manual") => void)
+  | null = null;
+
+export function registerUpgradeModalOpener(
+  fn: (trigger: "credits_exhausted" | "manual") => void,
+) {
+  _openUpgradeModal = fn;
+}
+
+api.interceptors.response.use(
+  (res) => res,
+  (err) => {
+    if (err.response?.status === 403) {
+      const msg: string = err.response.data?.message ?? "";
+      if (msg.toLowerCase().includes("credit") && _openUpgradeModal) {
+        _openUpgradeModal("credits_exhausted");
+      }
+    }
+    return Promise.reject(err);
+  },
+);
+
 // Auto-refresh on 401 (skip for auth routes)
 api.interceptors.response.use(
   (res) => res,

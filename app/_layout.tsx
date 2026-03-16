@@ -28,7 +28,7 @@ export default function RootLayout() {
       if (authDone.current) setSplashDone(true);
     }, SPLASH_MIN_DURATION);
     return () => clearTimeout(timer);
-  }, []);
+  }, [init]);
 
   useEffect(() => {
     if (!loading) {
@@ -45,7 +45,7 @@ export default function RootLayout() {
     } else if (user && inAuthGroup) {
       router.replace("/(tabs)");
     }
-  }, [user, splashDone, segments]);
+  }, [user, splashDone, segments, router]);
 
   if (!splashDone) {
     return (

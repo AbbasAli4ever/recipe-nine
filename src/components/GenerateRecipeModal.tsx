@@ -1,5 +1,6 @@
 import { generateRecipe, SkillLevel } from "@/src/services/recipeService";
 import { useRecipeStore } from "@/src/store/useRecipeStore";
+import { useSubscriptionStore } from "@/src/store/useSubscriptionStore";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
@@ -58,6 +59,7 @@ const skillMap: Record<string, SkillLevel> = {
 export function GenerateRecipeModal() {
   const { isGenerateModalOpen, closeGenerateModal, setRecipe } =
     useRecipeStore();
+  const fetchSubscriptionStatus = useSubscriptionStore((s) => s.fetchStatus);
   const router = useRouter();
 
   const [modalStep, setModalStep] = useState(1);
@@ -161,6 +163,8 @@ export function GenerateRecipeModal() {
         skillLevel: skillMap[selectedSkillLevel] ?? "Easy",
         persons: personsNum,
       });
+      // Refresh credit count after generation
+      fetchSubscriptionStatus();
       handleClose();
       router.push("/recipe-detail");
     } catch (e: any) {
@@ -174,7 +178,7 @@ export function GenerateRecipeModal() {
     <Modal
       visible={isGenerateModalOpen}
       transparent
-      animationType="slide"
+      animationType="fade"
       onRequestClose={handleClose}
     >
       <GestureHandlerRootView style={{ flex: 1 }}>

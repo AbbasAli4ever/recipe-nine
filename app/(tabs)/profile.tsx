@@ -2,6 +2,7 @@ import { fetchMe, logout } from "@/src/services/authService";
 import { getRecipe } from "@/src/services/recipeService";
 import { useAuthStore } from "@/src/store/useAuthStore";
 import { useMealPlannerStore } from "@/src/store/useMealPlannerStore";
+import { useSubscriptionStore } from "@/src/store/useSubscriptionStore";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
@@ -77,6 +78,8 @@ export default function ProfileScreen() {
   const updateUser = useAuthStore((s) => s.updateUser);
   const meals = useMealPlannerStore((s) => s.meals);
 
+  const subscription = useSubscriptionStore();
+
   const [recipesCount, setRecipesCount] = useState(0);
   const [favoritesCount, setFavoritesCount] = useState(0);
 
@@ -108,6 +111,8 @@ export default function ProfileScreen() {
   useEffect(() => {
     fetchStats();
     refreshProfile();
+    subscription.fetchStatus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetchStats, refreshProfile]);
 
   const handleLogout = async () => {
@@ -158,9 +163,16 @@ export default function ProfileScreen() {
               )}
             </View>
             <View className="ml-4">
-              <Text className="text-white text-xl font-bold">
-                {displayName}
-              </Text>
+              <View className="flex-row items-center gap-2">
+                <Text className="text-white text-xl font-bold">
+                  {displayName}
+                </Text>
+                <View className="bg-white/20 rounded-full px-2.5 py-0.5">
+                  <Text className="text-white text-xs font-semibold">
+                    {subscription.planLabel}
+                  </Text>
+                </View>
+              </View>
               <Text className="text-white/80 text-sm">{username}</Text>
             </View>
           </View>
@@ -213,24 +225,31 @@ export default function ProfileScreen() {
         </View>
 
         {/* ── Upgrade to Pro Banner ──────────────────────────────────── */}
-        <View className="mx-4 mt-5 bg-[#FFF5E6] rounded-2xl px-5 py-5 flex-row items-center">
-          <View className="w-14 h-14 rounded-full bg-[#FF9800]/20 items-center justify-center mr-4">
-            <MaterialCommunityIcons name="crown" size={28} color="#FF9800" />
+        {subscription.plan !== "PRO" && (
+          <View className="mx-4 mt-5 bg-[#FFF5E6] rounded-2xl px-5 py-5 flex-row items-center">
+            <View className="w-14 h-14 rounded-full bg-[#FF9800]/20 items-center justify-center mr-4">
+              <MaterialCommunityIcons name="crown" size={28} color="#FF9800" />
+            </View>
+            <View className="flex-1">
+              <Text className="text-lg font-bold text-black">
+                Upgrade to Pro
+              </Text>
+              <Text className="text-sm text-gray-600 mt-1 leading-5">
+                Unlock unlimited recipes, advanced AI features, and nutrition
+                tracking
+              </Text>
+              <TouchableOpacity
+                activeOpacity={0.8}
+                className="bg-[#FF9800] self-start mt-3 px-6 py-2.5 rounded-xl"
+                onPress={() => subscription.openUpgradeModal("manual")}
+              >
+                <Text className="text-white font-bold text-sm">
+                  Upgrade Now
+                </Text>
+              </TouchableOpacity>
+            </View>
           </View>
-          <View className="flex-1">
-            <Text className="text-lg font-bold text-black">Upgrade to Pro</Text>
-            <Text className="text-sm text-gray-600 mt-1 leading-5">
-              Unlock unlimited recipes, advanced AI features, and nutrition
-              tracking
-            </Text>
-            <TouchableOpacity
-              activeOpacity={0.8}
-              className="bg-[#FF9800] self-start mt-3 px-6 py-2.5 rounded-xl"
-            >
-              <Text className="text-white font-bold text-sm">Upgrade Now</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+        )}
 
         {/* ── Preferences Section ────────────────────────────────────── */}
         {/* <View className="mx-4 mt-5 bg-white rounded-2xl px-5 py-2">

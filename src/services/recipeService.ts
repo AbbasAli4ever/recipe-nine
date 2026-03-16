@@ -105,6 +105,14 @@ export async function generateRecipe(
 
     return recipe;
   } catch (error: any) {
+    // 403 — credits exhausted (interceptor already shows upgrade modal)
+    if (error?.response?.status === 403) {
+      throw new Error(
+        error.response.data?.message ??
+          "You've used all your recipe credits. Please upgrade your plan.",
+      );
+    }
+
     // 401 — not authenticated (token expired and refresh also failed)
     if (error?.response?.status === 401) {
       throw new Error("Please log in to generate recipes.");

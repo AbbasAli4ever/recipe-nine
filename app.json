@@ -19,7 +19,7 @@
       }
     },
     "android": {
-      "package": "com.yourcompany.recipenineai",
+      "package": "com.swiftnine.recipenineai",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

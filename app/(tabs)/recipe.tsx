@@ -6,6 +6,7 @@ import {
   unfavoriteRecipe,
 } from "@/src/services/recipeService";
 import { useRecipeStore } from "@/src/store/useRecipeStore";
+import { useSubscriptionStore } from "@/src/store/useSubscriptionStore";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
 import { Image } from "expo-image";
@@ -32,9 +33,21 @@ export default function RecipeScreen() {
   const { openGenerateModal, setRecipe } = useRecipeStore();
   const router = useRouter();
 
+  const creditsRemaining = useSubscriptionStore((s) => s.creditsRemaining);
+  const creditsLimit = useSubscriptionStore((s) => s.creditsLimit);
+  const plan = useSubscriptionStore((s) => s.plan);
+  const fetchStatus = useSubscriptionStore((s) => s.fetchStatus);
+
+  // Build credit label
+  const creditLabel =
+    plan === "FREE"
+      ? `${creditsRemaining} / ${creditsLimit ?? 0} free credits`
+      : `${creditsRemaining} / ${creditsLimit ?? 0} credits left`;
+
   useFocusEffect(
     useCallback(() => {
       let cancelled = false;
+      fetchStatus();
       (async () => {
         try {
           const res = await getRecipe();
@@ -49,7 +62,7 @@ export default function RecipeScreen() {
       return () => {
         cancelled = true;
       };
-    }, []),
+    }, [fetchStatus]),
   );
 
   async function fetchRecipes() {
@@ -106,6 +119,17 @@ export default function RecipeScreen() {
               </Text>
             </ScalePressable>
           </View>
+        </View>
+
+        {/* Credit counter pill */}
+        <View
+          className="self-start bg-white rounded-full px-3 py-1.5 flex-row items-center"
+          style={{ elevation: 1 }}
+        >
+          <Ionicons name="sparkles" size={14} color="#FF6B35" />
+          <Text className="ml-1.5 text-xs font-semibold text-neutral-700">
+            {creditLabel}
+          </Text>
         </View>
         <View className="flex-row justify-between items-center">
           <View className="w-[85%]">

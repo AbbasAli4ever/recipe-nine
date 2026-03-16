@@ -1,8 +1,8 @@
 ﻿import { ScalePressable } from "@/src/components/ScalePressable";
 import { useRecipeStore } from "@/src/store/useRecipeStore";
+import { useSubscriptionStore } from "@/src/store/useSubscriptionStore";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import { Image } from "expo-image";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Dimensions,
   FlatList,
@@ -88,6 +88,15 @@ export default function HomeScreen() {
   const { openGenerateModal } = useRecipeStore();
   const insets = useSafeAreaInsets();
 
+  const creditsRemaining = useSubscriptionStore((s) => s.creditsRemaining);
+  const creditsLimit = useSubscriptionStore((s) => s.creditsLimit);
+  const plan = useSubscriptionStore((s) => s.plan);
+  const fetchStatus = useSubscriptionStore((s) => s.fetchStatus);
+
+  useEffect(() => {
+    fetchStatus();
+  }, [fetchStatus]);
+
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const index = Math.round(e.nativeEvent.contentOffset.x / CARD_WIDTH);
     setActiveSlide(index);
@@ -129,6 +138,14 @@ export default function HomeScreen() {
               Generate Recipe
             </Text>
           </ScalePressable>
+          <View className="flex-row items-center gap-1.5 mt-3">
+            <Ionicons name="flash" size={14} color="#009F0B" />
+            <Text className="text-[13px] font-inter text-[#009F0B] font-medium">
+              {plan === "FREE"
+                ? `${creditsRemaining} / ${creditsLimit} free credits`
+                : `${creditsRemaining} / ${creditsLimit} credits left`}
+            </Text>
+          </View>
         </View>
 
         {/* Expiring Soon Card */}
@@ -213,7 +230,7 @@ export default function HomeScreen() {
         </View>
 
         {/* Popular Recipes */}
-        <View className="mt-5 px-5 pb-8">
+        {/* <View className="mt-5 px-5 pb-8">
           <Text className="text-[20px] font-bold font-inter text-[#1A1A1A] mb-3">
             Popular Recipes
           </Text>
@@ -243,7 +260,7 @@ export default function HomeScreen() {
               </ScalePressable>
             )}
           />
-        </View>
+        </View> */}
       </ScrollView>
     </View>
   );

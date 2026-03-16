@@ -1,17 +1,38 @@
+import { registerUpgradeModalOpener } from "@/src/api/client";
 import { GenerateRecipeModal } from "@/src/components/GenerateRecipeModal";
+import { UpgradeModal } from "@/src/components/UpgradeModal";
 import { useAuthStore } from "@/src/store/useAuthStore";
+import { useSubscriptionStore } from "@/src/store/useSubscriptionStore";
+import { configureRevenueCat } from "@/src/utils/revenueCat";
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs, useRouter } from "expo-router";
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { ActivityIndicator, View } from "react-native";
 
 export default function TabLayout() {
   const { user, loading, init } = useAuthStore();
+  const fetchSubscriptionStatus = useSubscriptionStore((s) => s.fetchStatus);
+  const openUpgradeModal = useSubscriptionStore((s) => s.openUpgradeModal);
   const router = useRouter();
+  const rcConfigured = useRef(false);
 
   useEffect(() => {
     init();
   }, [init]);
+
+  // Register the 403 interceptor callback so the API client can trigger the upgrade modal
+  useEffect(() => {
+    registerUpgradeModalOpener(openUpgradeModal);
+  }, [openUpgradeModal]);
+
+  // Configure RevenueCat once the user is authenticated
+  useEffect(() => {
+    if (!loading && user && !rcConfigured.current) {
+      configureRevenueCat(String(user.id));
+      rcConfigured.current = true;
+      fetchSubscriptionStatus();
+    }
+  }, [user, loading, fetchSubscriptionStatus]);
 
   useEffect(() => {
     if (!loading) {
@@ -98,6 +119,7 @@ export default function TabLayout() {
         />
       </Tabs>
       <GenerateRecipeModal />
+      <UpgradeModal />
     </>
   );
 }
