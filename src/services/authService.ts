@@ -15,6 +15,7 @@ export interface User {
   email: string;
   name: string;
   profilePic?: string | null;
+  emailVerified?: boolean;
 }
 
 interface AuthResponse {
@@ -128,13 +129,41 @@ export const fetchMe = async (): Promise<User> => {
     name: string;
     email: string;
     profilePic: string | null;
+    emailVerified: boolean;
   }>("/user/me");
   return {
     id: data.id,
     name: data.name,
     email: data.email,
     profilePic: data.profilePic ?? null,
+    emailVerified: data.emailVerified,
   };
+};
+
+export const verifyEmail = async (token: string): Promise<void> => {
+  await api.post("/auth/verify-email", { token });
+};
+
+export const forgotPassword = async (email: string): Promise<void> => {
+  await api.post("/auth/forgot-password", { email });
+};
+
+export const resetPassword = async (
+  token: string,
+  newPassword: string,
+): Promise<void> => {
+  await api.post("/auth/reset-password", { token, newPassword });
+};
+
+export const changePassword = async (
+  currentPassword: string,
+  newPassword: string,
+): Promise<void> => {
+  await api.patch("/user/change-password", { currentPassword, newPassword });
+};
+
+export const deleteAccount = async (): Promise<void> => {
+  await api.delete("/user/account");
 };
 
 /**

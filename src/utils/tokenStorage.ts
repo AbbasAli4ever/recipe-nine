@@ -1,9 +1,12 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
+import { Platform } from "react-native";
 import { Cookie, CookieJar } from "tough-cookie";
 
 const ACCESS_TOKEN_KEY = "access_token";
 const IS_DEV = process.env.EXPO_PUBLIC_DEV_MODE === "true";
+// SecureStore is not available on web — fall back to AsyncStorage
+const USE_ASYNC_STORAGE = IS_DEV || Platform.OS === "web";
 
 // Internal virtual origin used as the cookie's URL context.
 // This is not an actual network request — tough-cookie just needs a URL
@@ -15,7 +18,7 @@ const REFRESH_COOKIE_NAME = "refresh_token";
 // ── Access Token helpers (AsyncStorage in dev, SecureStore in prod) ──────────
 
 async function setItem(key: string, value: string): Promise<void> {
-  if (IS_DEV) {
+  if (USE_ASYNC_STORAGE) {
     await AsyncStorage.setItem(key, value);
   } else {
     await SecureStore.setItemAsync(key, value);
@@ -23,14 +26,14 @@ async function setItem(key: string, value: string): Promise<void> {
 }
 
 async function getItem(key: string): Promise<string | null> {
-  if (IS_DEV) {
+  if (USE_ASYNC_STORAGE) {
     return AsyncStorage.getItem(key);
   }
   return SecureStore.getItemAsync(key);
 }
 
 async function removeItem(key: string): Promise<void> {
-  if (IS_DEV) {
+  if (USE_ASYNC_STORAGE) {
     await AsyncStorage.removeItem(key);
   } else {
     await SecureStore.deleteItemAsync(key);

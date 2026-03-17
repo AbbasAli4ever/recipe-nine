@@ -2,7 +2,7 @@ import "../global.css";
 
 import LoadingScreen from "@/src/components/LoadingScreen";
 import { useAuthStore } from "@/src/store/useAuthStore";
-import { Stack, useRouter, useSegments } from "expo-router";
+import { Stack, usePathname, useRootNavigationState, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
@@ -17,6 +17,8 @@ export default function RootLayout() {
   const { user, loading, init } = useAuthStore();
   const router = useRouter();
   const segments = useSegments();
+  const pathname = usePathname();
+  const rootNavState = useRootNavigationState();
   const [splashDone, setSplashDone] = useState(false);
   const timerDone = useRef(false);
   const authDone = useRef(false);
@@ -39,13 +41,17 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (!splashDone) return;
-    const inAuthGroup = segments[0] === "(auth)";
+    if (!rootNavState?.key) return; // navigator not initialized yet — segments are stale
+    const inAuthGroup =
+      segments[0] === "(auth)" ||
+      segments[0] === "auth" ||
+      pathname.startsWith("/auth/");
     if (!user && !inAuthGroup) {
       router.replace("/(auth)/login");
     } else if (user && inAuthGroup) {
       router.replace("/(tabs)");
     }
-  }, [user, splashDone, segments, router]);
+  }, [user, splashDone, segments, pathname, router, rootNavState]);
 
   if (!splashDone) {
     return (
@@ -64,6 +70,8 @@ export default function RootLayout() {
         <Stack.Screen name="cook-mode" options={{ headerShown: false }} />
         <Stack.Screen name="edit-profile" options={{ headerShown: false }} />
         <Stack.Screen name="recipe-detail" options={{ headerShown: false }} />
+        <Stack.Screen name="change-password" options={{ headerShown: false }} />
+        <Stack.Screen name="auth/reset-password" options={{ headerShown: false }} />
         <Stack.Screen
           name="modal"
           options={{ presentation: "modal", title: "Modal" }}

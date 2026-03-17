@@ -5,7 +5,7 @@ import { useAuthStore } from "@/src/store/useAuthStore";
 import { useSubscriptionStore } from "@/src/store/useSubscriptionStore";
 import { configureRevenueCat } from "@/src/utils/revenueCat";
 import { Ionicons } from "@expo/vector-icons";
-import { Tabs, useRouter } from "expo-router";
+import { Tabs } from "expo-router";
 import React, { useEffect, useRef } from "react";
 import { ActivityIndicator, View } from "react-native";
 
@@ -13,7 +13,6 @@ export default function TabLayout() {
   const { user, loading, init } = useAuthStore();
   const fetchSubscriptionStatus = useSubscriptionStore((s) => s.fetchStatus);
   const openUpgradeModal = useSubscriptionStore((s) => s.openUpgradeModal);
-  const router = useRouter();
   const rcConfigured = useRef(false);
 
   useEffect(() => {
@@ -33,14 +32,6 @@ export default function TabLayout() {
       fetchSubscriptionStatus();
     }
   }, [user, loading, fetchSubscriptionStatus]);
-
-  useEffect(() => {
-    if (!loading) {
-      if (!user) {
-        router.replace("/(auth)/login");
-      }
-    }
-  }, [user, loading, router]);
 
   if (loading) {
     return (

@@ -1,4 +1,4 @@
-import { fetchMe, logout } from "@/src/services/authService";
+import { deleteAccount, fetchMe, logout } from "@/src/services/authService";
 import { getRecipe } from "@/src/services/recipeService";
 import { useAuthStore } from "@/src/store/useAuthStore";
 import { useMealPlannerStore } from "@/src/store/useMealPlannerStore";
@@ -132,6 +132,30 @@ export default function ProfileScreen() {
         },
       },
     ]);
+  };
+
+  const handleDeleteAccount = () => {
+    Alert.alert(
+      "Delete Account",
+      "Are you sure you want to delete your account? All your recipes, meal plans, and data will be permanently removed. This cannot be undone.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await deleteAccount();
+              await logout();
+              setUser(null);
+              router.replace("/(auth)/login");
+            } catch {
+              Alert.alert("Error", "Failed to delete account. Please try again.");
+            }
+          },
+        },
+      ],
+    );
   };
 
   const displayName = user?.name ?? "User";
@@ -319,6 +343,14 @@ export default function ProfileScreen() {
             onPress={() => router.push("/edit-profile")}
           />
           <View className="h-[1px] bg-gray-100 mx-2" />
+          <QuickAccessRow
+            icon={
+              <Ionicons name="lock-closed-outline" size={22} color="#009F0B" />
+            }
+            label="Change Password"
+            onPress={() => router.push("/change-password")}
+          />
+          <View className="h-[1px] bg-gray-100 mx-2" />
           {/* <QuickAccessRow
             icon={<Ionicons name="globe-outline" size={22} color="#009F0B" />}
             label="Language & Region"
@@ -341,7 +373,7 @@ export default function ProfileScreen() {
           /> */}
         </View>
 
-        {/* ── Logout Button ──────────────────────────────────────────── */}
+        {/* ── Logout / Delete Account ────────────────────────────────── */}
         <View className="mx-4 mt-5 bg-white rounded-2xl overflow-hidden">
           <TouchableOpacity
             activeOpacity={0.6}
@@ -351,6 +383,18 @@ export default function ProfileScreen() {
             <Ionicons name="log-out-outline" size={22} color="#EF4444" />
             <Text className="ml-3 text-base font-bold text-red-500">
               Logout
+            </Text>
+          </TouchableOpacity>
+        </View>
+        <View className="mx-4 mt-3 mb-2 bg-white rounded-2xl overflow-hidden">
+          <TouchableOpacity
+            activeOpacity={0.6}
+            onPress={handleDeleteAccount}
+            className="flex-row items-center justify-center py-4 px-5"
+          >
+            <Ionicons name="trash-outline" size={22} color="#EF4444" />
+            <Text className="ml-3 text-base font-bold text-red-500">
+              Delete Account
             </Text>
           </TouchableOpacity>
         </View>

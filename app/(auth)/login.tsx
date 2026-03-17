@@ -22,6 +22,8 @@ const getApiErrorMessage = (error: any): string => {
   const message = error?.response?.data?.message ?? error?.message;
 
   if (status === 401) return "Invalid email or password. Please try again.";
+  if (status === 403)
+    return message || "Access denied. Your account may be restricted.";
   if (status === 429)
     return "Too many failed attempts. Please try again later.";
   if (message) return message;
@@ -56,8 +58,8 @@ export default function LoginScreen() {
     if (!password) {
       setPasswordError("Password is required");
       valid = false;
-    } else if (password.length < 6) {
-      setPasswordError("Password must be at least 6 characters");
+    } else if (password.length < 8) {
+      setPasswordError("Password must be at least 8 characters");
       valid = false;
     }
 
@@ -156,7 +158,7 @@ export default function LoginScreen() {
                   {passwordError}
                 </Text>
               ) : null}
-              <Pressable>
+              <Pressable onPress={() => router.push("/(auth)/forgot-password")}>
                 <Text className="text-right font-medium font-inter text-[16px] leading-[140%]">
                   Forgot Password?
                 </Text>

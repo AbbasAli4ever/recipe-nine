@@ -31,6 +31,7 @@ export const useAuthStore = create<AuthState>((set) => ({
                     ...state.user,
                     name: fresh.name,
                     profilePic: fresh.profilePic,
+                    emailVerified: fresh.emailVerified,
                   }
                 : state.user,
             }));
