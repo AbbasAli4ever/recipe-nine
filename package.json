@@ -4,6 +4,8 @@
   "version": "1.0.0",
   "scripts": {
     "start": "expo start",
+    "start:clean": "powershell -ExecutionPolicy Bypass -File ./scripts/start-expo-clean.ps1",
+    "start:clean:tunnel": "powershell -ExecutionPolicy Bypass -File ./scripts/start-expo-clean.ps1 -Mode tunnel",
     "reset-project": "node ./scripts/reset-project.js",
     "android": "expo run:android",
     "ios": "expo run:ios",

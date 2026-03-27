@@ -70,8 +70,20 @@ export function registerUpgradeModalOpener(
 api.interceptors.response.use(
   (res) => res,
   (err) => {
-    if (err.response?.status === 403) {
-      const msg: string = err.response.data?.message ?? "";
+    const method = err.config?.method?.toUpperCase() ?? "?";
+    const url = err.config?.url ?? "?";
+    const status = err.response?.status;
+    const data = err.response?.data;
+
+    if (status) {
+      console.error(`[API] ${method} ${url} → ${status}`, data ?? "");
+    } else {
+      // Network error, timeout, etc.
+      console.error(`[API] ${method} ${url} → ${err.code ?? "NETWORK_ERROR"}`, err.message);
+    }
+
+    if (status === 403) {
+      const msg: string = data?.message ?? "";
       if (msg.toLowerCase().includes("credit") && _openUpgradeModal) {
         _openUpgradeModal("credits_exhausted");
       }

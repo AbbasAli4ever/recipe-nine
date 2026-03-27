@@ -62,11 +62,20 @@ export function UpgradeModal() {
     (async () => {
       try {
         const offerings = await Purchases.getOfferings();
-        const pkgs = offerings.current?.availablePackages ?? [];
+        // Collect packages from the current offering first, then fall back to
+        // all offerings so plans work whether they're set up as one offering
+        // with multiple packages or as separate offerings.
+        const currentPkgs = offerings.current?.availablePackages ?? [];
+        const allPkgs =
+          currentPkgs.length > 0
+            ? currentPkgs
+            : Object.values(offerings.all).flatMap(
+                (o) => o.availablePackages,
+              );
         setPlans(
           PLAN_META.map((p) => ({
             ...p,
-            pkg: pkgs.find((pkg) => {
+            pkg: allPkgs.find((pkg) => {
               const product = pkg.product as {
                 productIdentifier?: string;
                 identifier?: string;
@@ -76,7 +85,10 @@ export function UpgradeModal() {
                 product.identifier ??
                 ""
               ).toLowerCase();
-              return productId.includes(p.id.toLowerCase());
+              // Also check the RC package identifier (e.g. "starter_monthly")
+              const pkgId = pkg.identifier.toLowerCase();
+              const planId = p.id.toLowerCase();
+              return productId.includes(planId) || pkgId.includes(planId);
             }),
           })),
         );
