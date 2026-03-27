@@ -11,15 +11,16 @@ function getBaseUrl(): string {
   const devMode = process.env.EXPO_PUBLIC_DEV_MODE === "true";
   if (devMode) {
     const devPort = process.env.EXPO_PUBLIC_DEV_MODE_PORT || "3000";
-    // Use the Expo bundler's host IP so physical devices / emulators can reach the backend
-    const hostUri = Constants.expoConfig?.hostUri; // e.g. "192.168.1.5:8081"
+    const hostUri = Constants.expoConfig?.hostUri;
     if (hostUri) {
       const host = hostUri.split(":")[0];
       return `http://${host}:${devPort}`;
     }
     return `http://localhost:${devPort}`;
   }
-  return "https://recipe.swiftnine.com";
+  const prodUrl = process.env.EXPO_PUBLIC_API_URL;
+  if (!prodUrl) throw new Error("EXPO_PUBLIC_API_URL is not set");
+  return prodUrl;
 }
 
 const BASE_URL = getBaseUrl();
@@ -79,7 +80,10 @@ api.interceptors.response.use(
       console.error(`[API] ${method} ${url} → ${status}`, data ?? "");
     } else {
       // Network error, timeout, etc.
-      console.error(`[API] ${method} ${url} → ${err.code ?? "NETWORK_ERROR"}`, err.message);
+      console.error(
+        `[API] ${method} ${url} → ${err.code ?? "NETWORK_ERROR"}`,
+        err.message,
+      );
     }
 
     if (status === 403) {

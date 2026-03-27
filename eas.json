@@ -12,6 +12,11 @@
       "distribution": "internal"
     },
     "production": {
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://recipe.swiftnine.com",
+        "EXPO_PUBLIC_DEV_MODE": "false",
+        "EXPO_PUBLIC_RC_IOS_API_KEY": "appl_DFLlUtsqhoHzJFIArsefFlQkCgb"
+      },
       "autoIncrement": true
     }
   },
